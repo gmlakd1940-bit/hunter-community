@@ -25,377 +25,309 @@ function makeId(prefix = "gen") {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/* [옵션1|옵션2|옵션3] 형태의 스핀택스 문구를 매번 다르게 치환 */
+function spin(text) {
+  return String(text).replace(/\[([^\[\]]+)\]/g, (_, group) => {
+    const options = group.split("|");
+    return pick(options);
+  });
+}
+
 /* =========================================================
-   1. 주제 / 인물 / 기관 / 세계관 블록 풀 (9개 확장판)
+   1. 주제별 다중 에피소드 & 전용 댓글 풀 (문장 겹침 최소화)
    ========================================================= */
 const SUBJECTS = [
   {
     id: "eiki",
     label: "에이키 세츠고로",
     defaultCat: "게이트/던전",
-    nickRef: "세츠고로",
-    traitPositive: "B급 게이트를 바늘 몇 개 던져서 12분 만에 정리하는 전투 센스랑 여동생 챙기는 의외의 찐면모",
-    traitNegative: "2025년 봄 이민 온 뒤 서울 돌발 균열이 잦아진 점과 길드·보고 무시하고 도박·유흥 기웃거리는 통제 불능 기질",
-    traitWeird: "생각이 비었을수록 <럭키>가 터져서 차에 치여도 안 다친다는 썰이랑 눈 가리고 주사위로 길 찾는 기행",
-    commentPos: [
-      "비추 누르려다 참음 ㅋㅋ 현장 전투력 하나만큼은 진짜 미쳤으니까 인정은 해야지.",
-      "여동생 챙기는 거 보면 완전 무지성 바보는 또 아니라서 묘함.",
-      "영등포 쪽 돌발 때 지나가다 끊어준 거 보면 무소속이라도 도움 될 때 있긴 함."
+    traitsPos: [
+      "[B급 게이트 하나쯤은|중급 균열 정도는] 바늘 몇 개 던져서 [10분 만에|순식간에] 정리하는 전투 센스가 [진짜 괴물급임|말이 안 되는 수준임]",
+      "평소엔 나사 빠져 보여도 [여동생 챙기는 거|가족 일에 진심인 거] 보면 완전 무지성 인간은 아니라는 게 느껴짐",
+      "영등포나 도심 외곽에서 돌발 균열 터졌을 때 지나가다 [단독으로 끊어준|기습 타격으로 막아준] 전적만큼은 인정해야 함",
+      "길드 눈치 안 보고 프리랜서로 뛰니까 오히려 [관료적인 절차 없이|소집 대기 없이] 제일 먼저 현장 튀어나가는 장점도 있음"
     ],
-    commentNeg: [
-      "솔직히 서울 게이트 빈도 올라간 거랑 무관하다고 보긴 힘들지 않냐? 관제청도 골머리 앓던데.",
-      "S급이면 책임감이라도 있어야지 도박에 침 흘리고 다닌다는 게 말이 되냐고;",
-      "길드 소속도 아니라서 사고 나면 누가 뒷감당할 건데. 너무 불안함."
+    traitsNeg: [
+      "작년 봄 일본에서 넘어온 뒤로 서울 쪽 [돌발 균열 빈도가|게이트 출현 패턴이] 부쩍 잦아진 게 기분 탓이 아닌 것 같음",
+      "본인이 [재밌다|신난다]고 느끼면 주변에 사건이 터진다는 [<럭키> 특성|능력 카더라] 때문에 민간인 입장에선 시한폭탄이나 다름없음",
+      "관제청 사후 보고도 대충 씹고 [도박장이나 유흥가|번화가] 기웃거리면서 침 흘리고 다닌다는 목격담이 계속 올라옴",
+      "어느 길드에도 안 들어가고 통제가 아예 안 되니까 [사고 나면 누가 책임질 건지|뒷수습은 결국 공무원 몫인지] 불만 나오는 게 당연함"
     ],
-    commentNeutral: [
-      "주사위 눈으로 방향 정한다는 거 진짜임? ㅋㅋㅋㅋ 바늘 던져서 약점 맞춘다는 것도 웃기네",
-      "눈 마주치면 부끄러워서 앞머리 내린다던데 싸울 때랑 갭 개심함."
+    traitsWeird: [
+      "머리가 비어 있을수록 행운이 터져서 [차에 치여도 생채기 하나 안 난다는|트럭에 부딪혀도 멀쩡하다는] 썰이 위키에 정설처럼 올라와 있음",
+      "눈 가리고 [주사위 굴려서|주사위 눈으로] 이동 방향 정한다는데 이게 S급 헌터의 정찰 방식이 맞냐고 ㅋㅋ",
+      "전투할 땐 눈빛 돌아가면서 바늘로 급소만 꿰뚫는데 평소엔 [눈 마주치면 부끄러워서 앞머리 내리는|수줍음 타는] 갭이 너무 큼"
+    ],
+    comments: [
+      { stance: "pos", text: "[비추 누르려다 참음 ㅋㅋ|인정할 건 인정해야지] 현장 전투력 하나만큼은 진짜 압도적이긴 함." },
+      { stance: "pos", text: "여동생 챙기는 일화 들은 뒤로는 그냥 4차원 괴짜 정도로 보이더라." },
+      { stance: "neg", text: "[솔직히|막말로] 서울 게이트 빈도 올라간 거랑 무관하다고 보긴 힘들지 않냐? 관제청도 골머리 앓던데." },
+      { stance: "neg", text: "S급이면 최소한의 책임감은 있어야지 도박장에 침 흘리고 다닌다는 게 말이 되냐고;" },
+      { stance: "neutral", text: "주사위 굴려서 길 찾는다는 거 [진짜 실화임?|구라 아니었음?] ㅋㅋㅋㅋ 바늘 투척도 그렇고 컨셉 확실하네" },
+      { stance: "neutral", text: "눈 마주치면 얼굴 붉히면서 앞머리 내린다는 목격담 보고 뿜었음 ㅋㅋ" }
     ]
   },
   {
     id: "yeoul",
     label: "백여울 · 온결(ON:GYEOL)",
     defaultCat: "길드/랭커",
-    nickRef: "백여울",
-    traitPositive: "2024년 창립 신생 길드인데도 '서로를 잇다' 기조로 전원 귀환율 챙기고 연결 능력으로 구조·분담을 깔끔하게 해내는 점",
-    traitNegative: "14세 S급 각성 이후 외형이 20세인데도 어린 애처럼 보여서 얕보는 시선이 있거나, 이별·단절에 약하고 신조어·밈을 엉뚱하게 쓰는 허술함",
-    traitWeird: "사슬·링·장갑 세팅이랑 최대 8명 연결 제약, 그리고 14세 각성 때 생긴 미지의 연결이 아직도 안 끊겼다는 썰",
-    commentPos: [
-      "온결은 진짜 귀환 확인 문화랑 팀워크가 좋음. 신생 길드 치고 내실 꽉 찬 느낌.",
-      "공과 사 확실하고 자기희생 강요 안 하는 길드장이면 길드원 입장에선 최고지.",
-      "테크웨어에 루즈삭스 조합인데 현장 지휘할 때 눈빛 바뀌는 게 킬포임."
+    traitsPos: [
+      "작년 창립한 신생 길드인데도 ['서로를 잇다'|전원 귀환] 기조 하나로 연속 무사고 기록 찍는 게 [진짜 대단함|내실이 엄청 탄탄함]",
+      "연결 능력으로 난전 속에서 [고립된 팀원 위치 파악하고 통증·감각까지 분담해 주니까|다인원 보호 라인을 잡아주니까] 현장 생존율이 다름",
+      "길드장 본인이 먼저 자기희생을 강요하지 않고 [공과 사를 칼같이|합리적으로] 지휘해서 신입 각성자들이 제일 들어가고 싶어 함",
+      "강서구나 중부권 복합 균열 때 [민간인이랑 탐사대 전원 무사히 빼낸|연쇄 브레이크 막아낸] 오더는 베테랑 길드장 그 자체였음"
     ],
-    commentNeg: [
-      "외모가 어려 보여서 현장에서 무시하려는 사람들 아직도 있더라. 실력 보면 코 다칠 텐데.",
-      "다 좋은데 밈 같은 거 잘못 배워서 이상한 타이밍에 쓸 때 가끔 정적 흐름 ㅋㅋ",
-      "길드원 떠나면 속으로 오래 앓는 스타일이라던데 본인 멘탈도 잘 챙겼으면."
+    traitsNeg: [
+      "14세 S급 각성 이후 외형이 [아직도 열네 살 때 모습 그대로라|어린애처럼 보여서] 초면인 타 길드원들이 은근히 얕보는 경우가 있음",
+      "인연이나 관계를 중시하는 성향이라 그런지 [길드원 탈퇴나 이별에 유독 약하고|단절에 민감해서] 속으로 혼자 앓는 편이라는 말이 있음",
+      "현장 밖에서 [신조어나 밈을 엉뚱한 타이밍에|유행어를 잘못 배워서] 진지한 자리에 던졌다가 분위기 싸해진 적 있다는 썰이 돌음"
     ],
-    commentNeutral: [
-      "연결 능력이 통증이나 감각까지 공유된다는 게 신기함. 유대 약하면 유지 힘들다던데 연습량 엄청날 듯.",
-      "온결 상징색 연보라색이랑 실 매듭 문양 은근 감성 있음."
-    ]
-  },
-  {
-    id: "yeoul_connection_mystery",
-    label: "백여울 14세 각성 미지의 연결",
-    defaultCat: "정보/위키",
-    nickRef: "미지의 연결",
-    traitPositive: "위험한 상황에서도 동료와의 유대를 기반으로 끝까지 책임을 다하려 하는 여울의 중심축 같은 성향",
-    traitNegative: "정체불명의 연결이 십수 년째 이어지고 있다는 게 당사자나 주변에 예상치 못한 변수로 작용할 수 있다는 점",
-    traitWeird: "14세 최초 각성 당시 S급 판정과 함께 형성된 연결 중 하나가 지금까지 끊어지지 않았다는 미스터리",
-    commentPos: [
-      "여울이 연결 능력을 아끼고 단련하는 이유 중 하나가 이거 때문 아닐까 싶음.",
-      "대상이 누구든 나쁜 쪽으로만 쓰이는 건 아니길 바람."
+    traitsWeird: [
+      "테크웨어에 루즈삭스 차림으로 사슬·링·장갑 세팅하고 다니는데 전투 들어가면 [분위기가 180도|눈빛이 확] 바뀜",
+      "연결 최대 인원이 8명 제한이고 유대감이 약하면 유지가 안 된다는데 평소에 [길드원들 멘탈 케어를|팀워크 훈련을] 얼마나 빡세게 하는 건지 궁금함",
+      "14세 각성 당시 생긴 [정체불명의 연결 하나가|미지의 연결이] 십수 년째 아직도 안 끊겼다는 헌터위키 떡밥이 제일 미스터리임"
     ],
-    commentNeg: [
-      "정체도 모르는 연결이 10년 넘게 유지된다는 게 솔직히 찝찝하긴 함.",
-      "상대 쪽이 변이라도 생기면 파장이 어떻게 튈지 모르잖아."
-    ],
-    commentNeutral: [
-      "헌터위키 떡밥 중 제일 궁금한 것 중 하나임. 진짜 단서가 있긴 한 건가?",
-      "과거 동료나 가족 관련일 수도 있고 아예 다른 형태일 수도 있겠네."
+    comments: [
+      { stance: "pos", text: "[온결은 진짜|다른 건 몰라도 온결은] 귀환 확인 문화랑 팀워크가 너무 좋음." },
+      { stance: "pos", text: "실적보다 사람 목숨 먼저 챙기는 길드장이면 길드원 입장에선 충성할 수밖에 없지." },
+      { stance: "neg", text: "외모가 어려 보여서 현장에서 무시하려던 사람들 실력 보고 코 다쳤다는 얘기 많더라." },
+      { stance: "neutral", text: "뒤풀이에서 밈 드립 잘못 쳤다가 다들 빵 터졌다는 썰 진짜임? ㅋㅋㅋ" },
+      { stance: "neutral", text: "14세 때 이어졌다는 그 연결 상대가 누군지 위키에서도 아직 추측만 무성하던데." }
     ]
   },
   {
     id: "jang",
     label: "장이연 · 서울미래대학교",
     defaultCat: "길드/랭커",
-    nickRef: "장이연",
-    traitPositive: "서울미래대 15년 만의 첫 S급 각성자이자 학생회장·홍보모델인데도 권위 없이 친근하고 중력·지진 능력을 연구하며 안정화해 나가는 태도",
-    traitNegative: "본인이 지진의 진원이 될 수 있는 재난급 출력이라 통제 리스크가 크고, 대학병원 의학 연구 대상으로 주목받는 위치가 부담스러울 수 있다는 점",
-    traitWeird: "성악가 아버지·미대 교수 어머니 밑에서 음대 가려다 입학 직전 각성한 이력이랑 이름이 여성스럽다고 어릴 때 투정 부렸다는 썰",
-    commentPos: [
-      "미래대 학생회장인데 인망 진짜 두텁더라. 처음엔 능력 무서워했다가 극복한 게 멋있음.",
-      "중력으로 물체 투척하고 지진 진원까지 컨트롤하는 거 보면 스케일이 다르긴 함.",
-      "대학병원이랑 연구 연계 잘 돼 있어서 의료 지원이나 데이터 관리 쪽으론 든든하지."
+    traitsPos: [
+      "서울미래대 [15년 만의 첫 S급 각성자|최초 S급]에 학생회장·학교 홍보모델까지 맡고 있는데도 권위 의식이 전혀 없어서 인망이 두터움",
+      "중력 조작으로 [거대 물체 투척하고 지진 진원까지 정밀 제어하면서|마수 군락을 통째로 눌러버리면서] 민간인 구역으론 진동 하나 안 넘기는 컨트롤이 예술임",
+      "각성 초기엔 본인도 재난급 능력을 무서워했다는데 [대학병원이랑 같이 출력 안정화 연구하면서|피나는 연습으로] 완전히 자기 것으로 만든 게 멋있음",
+      "신입생 실전 멘토링이랑 교내 공략단 일정까지 직접 챙기는 거 보면 [성실함 하나는|책임감은] S급 중에서도 원탑급임"
     ],
-    commentNeg: [
-      "지진 진원 능력은 한 번 삐끗하면 주변 지형 다 날아가는 거라 긴장감은 늘 있음.",
-      "병원 쪽에서 연구 가치 높다고 계속 들여다볼 텐데 학생 입장으론 피곤할 수도 있을 듯."
+    traitsNeg: [
+      "능력 스케일 자체가 [지진의 진원이 되는 재난급|광역 지형 파괴형]이라 도심 한복판에서 출력 삐끗하면 감당 안 될 리스크가 늘 있음",
+      "의학 명문 대학병원이랑 총동문회가 얽혀 있어서 [S급 학생회장 데이터가 연구 대상으로|공략단 행보가 학교 홍보용으로] 너무 소모되는 거 아니냐는 시선도 있음"
     ],
-    commentNeutral: [
-      "음대 가려던 예체능 지망생이 각성자 전문 학과 학생회장이 된 게 인생 역전 그 자체 ㅋㅋ",
-      "180cm 슬렌더에 성격까지 쾌활하다니 밸런스 패치 잘못된 거 아니냐고."
-    ]
-  },
-  {
-    id: "jang_hospital_dynamic",
-    label: "서울미래대병원 · 능력자 연구 구도",
-    defaultCat: "질문",
-    nickRef: "미래대 병원",
-    traitPositive: "각성자 치료와 신체·마나 데이터 연구를 체계적으로 축적해 현업 헌터들에게 실질적 도움을 주는 점",
-    traitNegative: "S급 학생회장처럼 상징성이 큰 인물의 데이터가 연구·관리 측면에서 과도하게 조명될 수 있다는 우려",
-    traitWeird: "의학 명문 대학병원이 사실상 능력자 연합 길드처럼 연구·진료·총동문회 네트워크까지 쥐고 돌아가는 구조",
-    commentPos: [
-      "마나 역류나 출력 안정화 연구는 진짜 필수라 병원 쪽 역할이 큼.",
-      "재학생뿐 아니라 졸업생 동문회까지 묶어두는 게 관리 측면에서 꽤 탄탄함."
+    traitsWeird: [
+      "성악가 아버지에 미대 교수 어머니 밑에서 [음대 입시 준비하다가|예체능 가려다가] 입학 직전에 S급 각성해서 각성자 학과로 틀었다는 이력이 레전드임",
+      "180cm 넘는 피지컬에 쾌활한 성격인데 어릴 땐 [이름이 여성스럽다고|장미·이연 이름 때문에] 은근히 투정 부렸다는 동창 썰이 있음"
     ],
-    commentNeg: [
-      "학생회장 위치랑 연구 대상 위치가 겹치면 은근 신경 쓰이는 일 많을 듯.",
-      "학교랑 병원 이해관계가 얽히면 학생들 입장이 뒷전 되진 않을지 지켜봐야 함."
-    ],
-    commentNeutral: [
-      "대학병원 연구진들이랑 학생회 라인이 어떻게 돌아가는지 궁금하긴 함.",
-      "그래도 치료 시설 접근성 하나는 미래대 쪽이 확실히 좋더라."
+    comments: [
+      { stance: "pos", text: "[미래대 재학생인데|학교 다니는 지인 말 들어보면] 장이연 선배 진짜 성격 좋고 후배들 잘 챙긴대." },
+      { stance: "pos", text: "중력이랑 지진 진원 조합은 방어선 구축할 때 진짜 든든함." },
+      { stance: "neg", text: "지진파 제어 실패하면 주변 건물 다 날아가는 거라 현장 통제 인원들은 매번 긴장할 듯." },
+      { stance: "neutral", text: "음대 가려던 애가 S급 학생회장 된 게 ㄹㅇ 인생 드라마네 ㅋㅋ" },
+      { stance: "neutral", text: "미래대 병원 연구진들이 데이터 뽑으려고 눈독 들일 만한 스펙이긴 하지." }
     ]
   },
   {
     id: "cheongha",
     label: "현청하(시리우스) · 성장[星葬]",
     defaultCat: "길드/랭커",
-    nickRef: "시리우스",
-    traitPositive: "444명 고정 정예로 시신·유품 수습과 사후 처리를 도맡으며 유가족에게 마지막 흔적을 돌려주는 일과 게이트 사건 종결 신념",
-    traitNegative: "오만하고 실리·실력주의가 강해서 약자를 경시하고, 필요하면 아군 통각 교란 등 환각까지 동원하는 냉정함, 외부 협력에 폐쇄적인 태도",
-    traitWeird: "근무 중 본명 대신 별 이름(0~6등성, 본인은 시리우스) 쓰는 문화, 오른눈 검은 붕대와 오드아이·정장·장치마·베일 비주얼, 2021년 도시 전체 2011년 환각 사건",
-    commentPos: [
-      "시신 못 찾은 유족들한테 유품 찾아주는 일은 아무나 못 함. 성장 길드 존재 이유가 명확함.",
-      "실리주의라 해도 할 일은 확실히 끝내는 스타일이라 일 맡길 땐 믿음이 감.",
-      "게이트 종결을 목표로 삼고 움직인다는 게 길드 이름이랑 맞물려서 묵직함."
+    traitsPos: [
+      "444명 고정 정예 체제로 [게이트 붕괴 현장의 시신·유품 수습을|장기 미제 실종자 인도 절차를] 도맡아서 유가족들에게 마지막 흔적을 돌려주는 일만큼은 대체 불가임",
+      "장례 전문 기업 연계로 운영돼서 일반 공략 길드들이 꺼리는 [사후 정화랑 유족 응대를|위험 구역 수습을] 가장 체계적으로 끝냄",
+      "외부 지원 없이 독자 편성으로 [고위험 변이 던전을 최단 시간 컷 내는|사건 자체를 종결짓는] 실력 하나는 국내 최상위권이 맞음"
     ],
-    commentNeg: [
-      "솔직히 시리우스 태도 차갑고 오만한 거 맞음. 동등하게 안 보는 느낌 확 날 때 있음.",
-      "환각으로 오감·통각 다 조작한다는데 아군한테까지 쓰는 건 좀 쎄하긴 함.",
-      "외부랑 선 긋고 독자 노선 타니까 합동 작전 때 소통 답답하다는 말도 나옴."
+    traitsNeg: [
+      "실력주의에 오만한 성향이 너무 강해서 [저등급 헌터를 벌레 보듯 경시하고|약자를 대놓고 무시하고] 합동 작전 때도 말을 안 섞으려 함",
+      "환각으로 오감·통각을 조작하는데 [작전 효율을 위해서라면 아군한테까지 환각을 건다는|동료 감각까지 속인다는] 소문 때문에 같이 뛰기 꺼려짐",
+      "근무 중 본명 대신 [0등성 시리우스 같은 별 이름만 쓰게 하고|별 등급 호칭을 강제하고] 외부와 선을 긋는 폐쇄적인 문화가 위압적임"
     ],
-    commentNeutral: [
-      "오른눈 붕대에 검은 정장+장치마+베일이라 실물 보면 비주얼 충격 꽤 클 듯.",
-      "퇴근 후엔 별 이름 강제 안 한다던데 사생활 무관심 컨셉 확실하네 ㅋㅋ"
-    ]
-  },
-  {
-    id: "cheongha_past_case",
-    label: "2021년 도시 환각 사건 · 시리우스 과거",
-    defaultCat: "정보/위키",
-    nickRef: "2021년 환각 사건",
-    traitPositive: "2011년 대참사 이후 장례지도사 삼촌 밑에서 자라며 어머니의 흔적과 아버지의 행방을 찾아온 집념",
-    traitNegative: "각성 초기 통제 불능이었던 환각이 도시를 2011년 기억으로 덮으며 시민들과 관측망에 엄청난 혼란을 남겼던 전례",
-    traitWeird: "C급 던전 브레이크 현장에서 오른눈 부상 뒤 2011년 기억이 투영되며 도시 전체에 다중 게이트 오인 신호가 떴던 사건",
-    commentPos: [
-      "어린 시절 참사 겪고도 버텨온 걸 생각하면 왜 그렇게 독해졌는지 이해는 감.",
-      "어머니 시신 못 찾은 유족 마음을 누구보다 잘 아니까 유품 수습에 매달리는 거겠지."
+    traitsWeird: [
+      "오른쪽 눈에 검은 붕대 감고 오드아이에 [검은 정장·장치마·베일 차림으로|장례식장 상주 같은 복장으로] 현장 나타나는 비주얼이 한 번 보면 안 잊힘",
+      "2021년 12월에 각성 폭주하면서 [도시 전체를 2011년 대참사 환각으로 덮었던|다중 게이트 오인 소동을 일으켰던] 전례가 있어서 정신력 스펙이 규격 외임",
+      "장례지도사 삼촌 밑에서 자라며 [2011년 참사로 잃은 어머니 흔적이랑 아버지 행방을|과거의 실종자들을] 쫓아서 길드 이름을 성장이로 지었다는 얘기가 있음"
     ],
-    commentNeg: [
-      "그때 환각 겪었던 사람들 중에 2011년 트라우마 다시 올라온 사람 꽤 많았잖아.",
-      "S급 판정 받기 전까지 언론이랑 여론 난리 났던 거 생각하면 지금도 아찔함."
-    ],
-    commentNeutral: [
-      "그날 진짜 게이트 수십 개 열린 게 아니라 환각 동기화였다는 게 아직도 믿기지 않음.",
-      "삼촌분이 10년 넘게 묵묵히 챙겨준 것도 대단한 일이지."
+    comments: [
+      { stance: "pos", text: "[시신 못 찾은 유족 입장에선|유품 수습 건만큼은] 성장 길드가 진짜 큰일 하는 게 맞음." },
+      { stance: "neg", text: "솔직히 태도 차갑고 재수없는 건 팩트임. 비즈니스 관계 이상으로 엮이기 싫은 타입." },
+      { stance: "neg", text: "아군 통각 교란까지 쓴다는 얘기 듣고 좀 소름 돋았음. 효율도 좋지만 선이 있지." },
+      { stance: "neutral", text: "퇴근 후엔 별 이름 안 부르고 사생활에 아예 무관심하다던데 컨셉 확실하네 ㅋㅋ" },
+      { stance: "neutral", text: "2021년 환각 사건 때 2011년 기억 투영됐다는 거 위키에서 읽고 소름 돋았음." }
     ]
   },
   {
     id: "korea_system",
-    label: "대한민국 헌터 체제 · 기관 · A.D.S",
+    label: "대한민국 헌터 제도 · 기관 · 의무 공략제",
     defaultCat: "정보/위키",
-    nickRef: "국내 시스템",
-    traitPositive: "2011년 3월 던전 쇼크 이후 15년(A.D.S 15년) 동안 각성관리부, 각성검사원, AWAKE 통합정보망, 대학병원 연구, 제707특수임무단 이능중대까지 방어·관리 체계를 갖춘 점",
-    traitNegative: "B급 이상 의무 공략제 소집 부담, 불이행 시 각성등록증 효력 정지·AWAKE 등재 압박, 위조 등록증·불법 개조 아티팩트·암시장 마정석 문제",
-    traitWeird: "초창기엔 각성자 개념조차 없던 시절에서 시작해 이제는 등급별 의무 소집과 이능보안과 단속이 일상이 된 한국 특유의 풍경",
-    commentPos: [
-      "15년 전엔 각성자 개념도 없었는데 지금 이만큼 시스템 잡힌 건 분명히 성과임.",
-      "이능보안과랑 관세청 단속 세져서 불법 개조 아티팩트 줄어드는 건 다행이지."
+    traitsPos: [
+      "2011년 3월 던전 쇼크 이후 15년 만에 [각성관리부·각성검사원·AWAKE 통합정보망까지|민관군 방어 체계를] 이만큼 구축한 건 분명한 성과임",
+      "제707특수임무단 이능중대랑 경찰청 이능보안과가 [도심 이능 범죄랑 고위험 봉쇄를|휴전선·산악 게이트를] 24시간 막아줘서 치안이 유지되는 편임",
+      "국립 마나 의료원이랑 공인 공방 인증 제도가 자리 잡으면서 [초기보다 마나 중독이나 불량 포션 사고가|무분별한 사설 장비 피해가] 확실히 줄었음"
     ],
-    commentNeg: [
-      "의무 공략제 연속 소집 걸리면 현업 헌터들 피로도랑 리스크 대비 보상이 아쉽다는 말 많음.",
-      "각성등록증 위조나 암시장 마정석 유통은 진짜 뿌리 뽑아야 함. 사고 나면 다 같이 위험해짐."
+    traitsNeg: [
+      "B급 이상 고등급 헌터한테 날아오는 [국가 지정 의무 공략제 소집이|연속 차출 영장이] 너무 빡빡해서 현업 헌터들 피로도가 한계치임",
+      "의무 공략 3회 불이행하면 [각성등록증 효력 정지되고 AWAKE 불이행자 명단에 박제되는|사실상 활동 정지 먹는] 구조라 반발이 적지 않음",
+      "최근 온라인 암시장에 [위조 각성등록증이랑 불법 개조 아티팩트, 미신고 마정석이|저주 각인 무기가] 계속 풀려서 이능보안과 단속이 잦아짐"
     ],
-    commentNeutral: [
-      "뉴비들은 AWAKE 공지랑 의무 공략 규정부터 제대로 읽고 움직여야 손해 안 봄.",
-      "707 이능중대랑 길드들 움직이는 거 보면 한국은 민관군 구조가 꽤 얽혀 있네."
+    traitsWeird: [
+      "15년 전엔 각성자라는 단어조차 없어서 괴물 취급받았는데 이제는 [성인 의무 각성 검사받고 등급별 연봉 계산하는|등록증으로 신분 증명하는] 시대가 된 게 격세지감임",
+      "관세청이랑 이능보안과가 인천항 밀반입 몬스터 부산물 압수하는 뉴스 볼 때마다 [한국 공무원들 적응력 하나는|행정 시스템 돌아가는 속도는] 진짜 빠르다고 느낌"
+    ],
+    comments: [
+      { stance: "pos", text: "15년 전 참사 생각하면 지금 AWAKE 경보망이랑 의료 지원은 진짜 선녀 된 거지." },
+      { stance: "neg", text: "의무 공략제 리스크 수당 현실화 안 해주면 고등급 헌터들 다 해외로 빠질 듯." },
+      { stance: "neg", text: "암시장 마정석 잘못 먹었다가 마나 역류 온 지인 봤는데 절대 손대지 마라." },
+      { stance: "neutral", text: "뉴비들은 각성등록증 갱신 기한이랑 의무 소집 규정부터 꼭 확인하셈." }
     ]
   },
   {
-    id: "gate_crisis_ops",
-    label: "게이트 브레이크 · 레드게이트 · 현장 대응",
+    id: "gate_field",
+    label: "게이트 브레이크 · 레드게이트 · 현장 썰",
     defaultCat: "게이트/던전",
-    nickRef: "게이트 대응",
-    traitPositive: "관제청 경보와 길드·특수부대 출동이 맞물려 대형 브레이크를 사전에 막아내는 현장 공략팀의 호흡",
-    traitNegative: "출현 시간 초과나 통신 두절 레드게이트, 미발견 게이트가 생기면 대피·통제와 공략 인력 배치가 빠듯해지는 현실",
-    traitWeird: "해저 게이트·변이 던전·아광역 마나 흡수 보스처럼 매뉴얼이 계속 업데이트되는 현장 변수들",
-    commentPos: [
-      "알림망 패치 이후로 전조 경보 뜨는 속도는 확실히 빨라진 듯.",
-      "현장에서 버텨주는 공략대랑 구조조 덕분에 일상이 유지되는 거임."
+    traitsPos: [
+      "AWAKE 통합정보망 4.2 패치 이후로 [반경 1km 이내 전조 경보 수신 속도가|도심 균열 대피 안내가] 빨라져서 민간인 피해율이 많이 줄었음",
+      "관제청이랑 주요 길드 연합 공략대가 [출현 168시간 임박 게이트를|연쇄 균열 구역을] 교대로 막아주는 덕분에 출퇴근길이 돌아가는 거임"
     ],
-    commentNeg: [
-      "레드게이트 통신 끊기면 안에서 무슨 일 벌어지는지 밖에서 너무 답답함.",
-      "미발견 게이트가 도심 근처에 갑자기 뜨면 그게 제일 무섭더라."
+    traitsNeg: [
+      "외부 통신이 아예 끊기는 [레드게이트나 미발견 돌발 균열이|해저·심산 변이 던전이] 터지면 구조 공략팀 들어가기 전까지 생지옥이 따로 없음",
+      "요즘 심연형 보스 몬스터들 [아광역 마나 흡수 패턴 때문에|변이종 출현 빈도 때문에] 기존 헌터위키 공략법 믿고 들어갔다가 전멸 위기 겪는 팀이 늘고 있음"
     ],
-    commentNeutral: [
-      "보스 패턴 바뀔 때마다 위키랑 브리핑 체크 안 하면 바로 사고 나겠네.",
-      "오늘도 현장 나간 분들 다 무사히 복귀했으면 좋겠음."
+    traitsWeird: [
+      "강남 테헤란로나 여의도 지하 공동구처럼 [도심 한복판 출근길에 E급·B급 균열이|지하철 환승역 옆에 게이트가] 불쑥 열리는 게 이제는 교통체증 취급받는 게 웃픔",
+      "고등급 단독 공략 허가 기준 강화되면서 [2인 이상 서포터·힐러 동행 권고가|사전 정찰 의무화가] 사실상 필수 코스가 됨"
+    ],
+    comments: [
+      { stance: "pos", text: "어제 강변북로 통제됐을 때도 관제청이랑 길드 대응 빨라서 큰 사고 없이 끝났더라." },
+      { stance: "neg", text: "레드게이트는 진짜 통신 두절되는 순간 밖에 있는 가족들 피가 마름..." },
+      { stance: "neutral", text: "위키 패턴 업데이트 안 보고 들어가는 공대는 이제 거의 자살 행위임." }
     ]
   }
 ];
 
 /* =========================================================
-   2. 관점 / 말투 페르소나 풀
-   ========================================================= */
-const STANCES = [
-  { key: "pos", label: "긍정/옹호", tag: "추천" },
-  { key: "neg", label: "비판/우려", tag: "논란" },
-  { key: "skeptic", label: "의구심/카더라", tag: "썰" },
-  { key: "question", label: "질문/문의", tag: "질문" },
-  { key: "analysis", label: "분석/정리", tag: "정리" },
-  { key: "meme", label: "밈/드립/잡담", tag: "잡담" }
-];
-
-const PERSONAS = [
-  {
-    name: "존댓말_정중",
-    prefix: "안녕하세요. ",
-    suffix: "\n다들 오늘 일정도 안전하게 마무리하시길 바랍니다.",
-    tone: (s) => s.replace(/임$/gm, "입니다").replace(/함$/gm, "합니다").replace(/ㅋ+/g, "")
-  },
-  {
-    name: "음슴체_현실",
-    prefix: "",
-    suffix: "\n현장 분위기 보고 적음.",
-    tone: (s) => s
-  },
-  {
-    name: "반말_커뮤체",
-    prefix: "야 ",
-    suffix: "\n아니 근데 진짜 생각할수록 웃기네 ㅋㅋ",
-    tone: (s) => s.replace(/입니다/g, "임").replace(/합니다/g, "함")
-  },
-  {
-    name: "날것_과몰입",
-    prefix: "",
-    suffix: "\n진짜 선 넘지들 말자 좀;",
-    tone: (s) => s
-  },
-  {
-    name: "냉정_분석형",
-    prefix: "[요약] ",
-    suffix: "\n변수 많으니 참고만 하셈.",
-    tone: (s) => s
-  }
-];
-
-/* =========================================================
-   3. 제목 템플릿 · 본문 문단 · 마무리 풀
+   2. 4가지 게시글 구조(레이아웃) + 다양한 말투 페르소나
    ========================================================= */
 const TITLE_TEMPLATES = {
   pos: [
-    "{subject} 요즘 행보 보면 진짜 믿음직하지 않음?",
-    "{subject} 이번에 보여준 거 솔직히 인정할 수밖에 없네",
-    "다른 건 몰라도 {subject} 이 부분은 ㄹㅇ 고평가한다",
-    "{subject} 덕분에 한시름 놓은 사람 꽤 많을 듯"
+    "{subject} 요즘 [행보|움직임|실적] 보면 진짜 [믿음직하지 않음?|인정할 수밖에 없네]",
+    "다른 건 몰라도 {subject} 이 부분은 [ㄹㅇ 고평가한다|확실히 잘함]",
+    "{subject} 덕분에 한시름 놓은 사람 [꽤 많을 듯|적지 않을 듯]",
+    "솔직히 {subject} 까는 글도 많지만 [현장 성과는 부정 못 하지|이건 칭찬해야 됨]"
   ],
   neg: [
-    "{subject} 이대로 냅둬도 괜찮은 건지 솔직히 걱정됨",
-    "{subject} 관련해서 말 나오는 거 한두 번이 아니잖아;",
-    "솔직히 {subject} 쪽은 리스크 관리가 너무 안 되는 거 아님?",
-    "{subject} 보고 있으면 찬반 갈릴 수밖에 없긴 함"
+    "{subject} 이대로 냅둬도 괜찮은 건지 [솔직히 걱정됨|좀 불안하네]",
+    "{subject} 관련해서 말 나오는 거 [한두 번이 아니잖아;|이제 슬슬 선 넘은 듯]",
+    "솔직히 {subject} 쪽은 [리스크 관리가 너무 안 되는 거 아님?|불만 나올 만함]",
+    "{subject} 보고 있으면 [찬반 갈릴 수밖에 없긴 함|답답할 때가 많음]"
   ],
   skeptic: [
-    "{subject} 카더라 돌던데 진짜 사실임? 아시는 분",
+    "{subject} [카더라 돌던데|썰 돌던데] 진짜 사실임? 아시는 분",
     "{subject} 관련 소문 어디까지가 팩트고 어디까지가 구라냐",
-    "요즘 {subject} 얘기 자꾸 들리는데 내 착각임?"
+    "요즘 {subject} 얘기 자꾸 들리는데 [내 착각임?|현장 분위기도 이럼?]"
   ],
   question: [
-    "{subject} 관련해서 궁금한 게 있는데 고수님들 답변 좀요",
+    "{subject} 관련해서 궁금한 게 있는데 [고수님들|현직 분들] 답변 좀요",
     "{subject} 쪽은 초보나 일반인이 어떻게 접근하는 게 맞음?",
-    "{subject} 기준이나 절차 아시는 분 계신가요?"
-  ],
-  analysis: [
-    "{subject} 현재 위치랑 이슈 간단하게 정리해 봄",
-    "{subject} 장단점 냉정하게 뜯어보면 이 정도임",
-    "최근 흐름 기준으로 본 {subject} 체크포인트"
+    "{subject} 기준이나 실제 분위기 아시는 분 계신가요?"
   ],
   meme: [
-    "{subject} 생각하니까 갑자기 뇌절 마려워서 쓰는 글 ㅋㅋ",
-    "{subject} 이거 실화냐고 ㅋㅋㅋㅋㅋ",
+    "{subject} 생각하니까 갑자기 [웃음벨 터져서|뇌절 마려워서] 쓰는 글 ㅋㅋ",
+    "{subject} 이거 [실화냐고 ㅋㅋㅋㅋㅋ|컨셉이냐 찐이냐 ㅋㅋ]",
     "오늘도 평화로운 {subject} 구경 중..."
   ]
 };
 
 const OPENERS = [
-  "방금 관련 브리핑이랑 현장 얘기 주워듣고 적는 글임.",
+  "[방금 관련 브리핑 보고|퇴근길에 현장 얘기 주워듣고] 생각나서 적음.",
   "며칠 전부터 커뮤랑 현장에서 계속 오르내리는 얘기라 한 번 꺼내봄.",
   "어제오늘 분위기 보니까 다들 생각이 좀 제각각인 것 같아서 남겨봄.",
-  "직접 겪거나 주변에서 들은 얘기 섞어서 편하게 써봄.",
-  "갑자기 생각나서 적는데, 사람마다 체감이 꽤 다를 듯함."
+  "[주변 지인한테 들은 얘기랑|위키·뉴스 보면서 느낀 점] 섞어서 편하게 써봄.",
+  "갑자기 생각나서 적는데 사람마다 체감이 꽤 다를 듯함."
 ];
 
 const CLOSERS = [
-  "여러분 생각은 어떰? 의견 좀 듣고 싶음.",
+  "[여러분 생각은 어떰?|다들 어떻게 봄?] 의견 좀 듣고 싶음.",
   "현장이나 관련 쪽에 있는 사람들 체감도 궁금하네.",
-  "너무 극단적으로만 안 봤으면 좋겠음.",
+  "너무 한쪽으로만 치우쳐서 안 봤으면 좋겠음.",
   "어쨌든 다들 무사 귀환이 최우선이지.",
-  "기록용으로 남겨둠. 반박 시 님 말이 맞을 수도 있음."
+  "반박 시 님 말이 맞을 수도 있음 ㅋㅋ"
 ];
 
-const EXTRA_COMMENTS = [
-  { isPostAuthor: false, content: "글 잘 읽었습니다. 관점 차이가 확실히 있네요.", replies: [] },
-  { isPostAuthor: false, content: "ㅋㅋㅋ 댓글창 온도차 벌써부터 웃기네", replies: [] },
-  {
-    isPostAuthor: false,
-    content: "이건 좀 다른 각도로 봐야 할 것 같은데? 상황 맥락까지 같이 봐야지.",
-    replies: [
-      { isPostAuthor: true, content: "ㅇㅇ 그 부분도 감안해서 쓴 거긴 함. 시각 차이는 있을 듯." }
-    ]
-  },
-  { isPostAuthor: false, content: "정보 고맙다. 요즘 게이트랑 길드 소식 하도 많아서 정신없음.", replies: [] },
-  {
-    isPostAuthor: false,
-    content: "결국 현장에서 발로 뛰는 사람들 입장이 제일 중요하지 않나요?",
-    replies: [
-      { isPostAuthor: false, content: "맞는 말이긴 함. 말은 쉽지 막상 현장 가면 다름." }
-    ]
-  }
+const REPLY_POOL = [
+  { isPostAuthor: true, text: "[ㅇㅇ 맞음|그치] 나도 그 부분 때문에 좀 애매하다고 생각했음." },
+  { isPostAuthor: true, text: "아 그런 맥락도 있었네. 알려줘서 고맙다." },
+  { isPostAuthor: true, text: "내가 말한 건 그런 뜻이 아니라 현장 기준에서 얘기한 거임;" },
+  { isPostAuthor: false, text: "[ㅋㅋㅋ 인정|그건 그렇긴 함] 막상 현장 가보면 또 분위기가 다르더라." },
+  { isPostAuthor: false, text: "이건 좀 다른 각도로 봐야 할 것 같은데요. 상황 전후 맥락도 같이 봐야죠." },
+  { isPostAuthor: false, text: "윗댓 말에 한 표. 소문이랑 실제 체감이 꽤 다름." }
 ];
+
+function applyPersonaStyle(text, styleType) {
+  let out = spin(text);
+  if (styleType === "polite") {
+    out = out
+      .replace(/임\./g, "입니다.")
+      .replace(/함\./g, "합니다.")
+      .replace(/음\./g, "습니다.")
+      .replace(/됨\./g, "됩니다.")
+      .replace(/어떰\?/g, "어떠신가요?")
+      .replace(/아님\?/g, "아닐까요?")
+      .replace(/ㅋ+/g, "")
+      .replace(/ㄹㅇ/g, "정말");
+  } else if (styleType === "casual_raw") {
+    out = out
+      .replace(/입니다\./g, "임.")
+      .replace(/합니다\./g, "함.")
+      .replace(/습니다\./g, "음.");
+  }
+  return out.replace(/\s+\n/g, "\n").trim();
+}
 
 function buildGeneratedPost(index) {
   const subj = pick(SUBJECTS);
-  const stance = pick(STANCES);
-  const persona = pick(PERSONAS);
+  const stanceKeys = ["pos", "neg", "skeptic", "question", "meme"];
+  const stance = pick(stanceKeys);
+  const styleType = pick(["polite", "casual_raw", "casual_raw", "meme_heavy"]);
+  const layoutType = pick(["paragraph", "short_chat", "two_points", "question_style"]);
 
   let category = subj.defaultCat;
-  if (stance.key === "question") category = "질문";
-  else if (stance.key === "meme" && Math.random() < 0.65) category = "잡담";
-  else if (stance.key === "analysis" && Math.random() < 0.5) category = "정보/위키";
+  if (stance === "question") category = "질문";
+  else if (stance === "meme" && Math.random() < 0.7) category = "잡담";
 
-  const titleTpl = pick(TITLE_TEMPLATES[stance.key]);
-  const rawTitle = titleTpl.replace(/\{subject\}/g, subj.label);
-  const title = persona.tone(rawTitle).trim();
+  const rawTitle = pick(TITLE_TEMPLATES[stance]).replace(/\{subject\}/g, subj.label);
+  const title = applyPersonaStyle(rawTitle, styleType);
 
-  const points = [];
-  if (stance.key === "pos") {
-    points.push(subj.traitPositive);
-    points.push(subj.traitWeird);
-  } else if (stance.key === "neg" || stance.key === "skeptic") {
-    points.push(subj.traitNegative);
-    points.push(subj.traitWeird);
+  let pool = [];
+  if (stance === "pos") pool = [...subj.traitsPos, ...subj.traitsWeird];
+  else if (stance === "neg") pool = [...subj.traitsNeg, ...subj.traitsWeird];
+  else pool = [...subj.traitsPos, ...subj.traitsNeg, ...subj.traitsWeird];
+
+  const pickedTraits = pickMany(pool, 1, 2).map((t) => applyPersonaStyle(t, styleType));
+  const opener = applyPersonaStyle(pick(OPENERS), styleType);
+  const closer = applyPersonaStyle(pick(CLOSERS), styleType);
+
+  let body = "";
+  if (layoutType === "short_chat") {
+    body = `${pickedTraits.join("\n")}\n\n${closer}`;
+  } else if (layoutType === "paragraph") {
+    body = `${opener}\n${pickedTraits.join(" 그리고 ")}.\n\n${closer}`;
+  } else if (layoutType === "two_points") {
+    body = `${opener}\n\n${pickedTraits.map((t) => `- ${t}`).join("\n")}\n\n${closer}`;
   } else {
-    points.push(subj.traitPositive);
-    points.push(subj.traitNegative);
-    points.push(subj.traitWeird);
+    body = `${opener}\n${pickedTraits[0]}.\n\n혹시 이 부분 정확히 아는 사람 있으면 댓글 좀 부탁함.`;
   }
 
-  const bodyLines = [
-    pick(OPENERS),
-    "",
-    ...points.map((p, idx) => `${idx + 1}. ${p}`),
-    "",
-    pick(CLOSERS)
-  ];
+  if (styleType === "polite" && !body.startsWith("안녕하세요")) {
+    body = `안녕하세요. ${body}`;
+  }
 
-  const content = persona.tone(`${persona.prefix}${bodyLines.join("\n")}${persona.suffix}`).trim();
-
-  const commentPool = [
-    ...(stance.key === "neg" ? subj.commentNeg : subj.commentPos),
-    ...subj.commentNeutral
-  ];
-  const chosenLines = pickMany(commentPool, 2, 4);
+  const preferredComments = subj.comments.filter((c) =>
+    stance === "neg" ? c.stance !== "pos" || Math.random() < 0.4 : true
+  );
+  const selectedComments = pickMany(preferredComments, 2, 4);
 
   const comments = [];
   const authorToken = makeId("gen_author");
-  const baseTime = Date.now() - (POSTS_PER_RUN - 1 - index) * 80 * 60 * 1000;
+  const baseTime = Date.now() - (POSTS_PER_RUN - 1 - index) * 85 * 60 * 1000;
 
-  chosenLines.forEach((line, cIdx) => {
+  selectedComments.forEach((cObj, cIdx) => {
     const parentId = makeId("c");
-    const cTime = new Date(baseTime + (cIdx + 1) * 9 * 60 * 1000).toISOString();
+    const cStyle = pick(["polite", "casual_raw", "meme_heavy"]);
+    const cTime = new Date(baseTime + (cIdx + 1) * 8 * 60 * 1000).toISOString();
+
     comments.push({
       mapValue: {
         fields: {
@@ -403,23 +335,25 @@ function buildGeneratedPost(index) {
           parentId: { nullValue: null },
           authorToken: { stringValue: makeId("gen_user") },
           isPostAuthor: { booleanValue: false },
-          content: { stringValue: persona.tone(line) },
+          content: { stringValue: applyPersonaStyle(cObj.text, cStyle) },
           createdAt: { stringValue: cTime }
         }
       }
     });
 
     if (Math.random() < 0.45) {
-      const replyObj = pick(EXTRA_COMMENTS);
-      const rTime = new Date(baseTime + (cIdx + 1) * 9 * 60 * 1000 + 4 * 60 * 1000).toISOString();
+      const rObj = pick(REPLY_POOL);
+      const rStyle = rObj.isPostAuthor ? styleType : pick(["polite", "casual_raw"]);
+      const rTime = new Date(baseTime + (cIdx + 1) * 8 * 60 * 1000 + 3 * 60 * 1000).toISOString();
+
       comments.push({
         mapValue: {
           fields: {
             id: { stringValue: makeId("c") },
             parentId: { stringValue: parentId },
-            authorToken: { stringValue: replyObj.isPostAuthor ? authorToken : makeId("gen_user") },
-            isPostAuthor: { booleanValue: Boolean(replyObj.isPostAuthor) },
-            content: { stringValue: persona.tone(replyObj.content) },
+            authorToken: { stringValue: rObj.isPostAuthor ? authorToken : makeId("gen_user") },
+            isPostAuthor: { booleanValue: Boolean(rObj.isPostAuthor) },
+            content: { stringValue: applyPersonaStyle(rObj.text, rStyle) },
             createdAt: { stringValue: rTime }
           }
         }
@@ -427,9 +361,9 @@ function buildGeneratedPost(index) {
     }
   });
 
-  const views = randInt(320, 3400);
-  const likes = stance.key === "neg" ? randInt(18, 95) : randInt(25, 135);
-  const dislikes = stance.key === "neg" ? randInt(12, 55) : randInt(0, 18);
+  const views = randInt(280, 3200);
+  const likes = stance === "neg" ? randInt(15, 92) : randInt(22, 130);
+  const dislikes = stance === "neg" ? randInt(10, 52) : randInt(0, 16);
 
   return {
     title,
@@ -437,7 +371,7 @@ function buildGeneratedPost(index) {
       seedKey: { stringValue: `gen_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}` },
       category: { stringValue: category },
       title: { stringValue: title },
-      content: { stringValue: content },
+      content: { stringValue: body },
       images: { arrayValue: { values: [] } },
       isNotice: { booleanValue: false },
       authorToken: { stringValue: authorToken },
@@ -468,7 +402,7 @@ async function main() {
   const existingTitles = await fetchExistingTitles();
   let published = 0;
   let attempts = 0;
-  const maxAttempts = POSTS_PER_RUN * 20;
+  const maxAttempts = POSTS_PER_RUN * 25;
 
   while (published < POSTS_PER_RUN && attempts < maxAttempts) {
     attempts++;

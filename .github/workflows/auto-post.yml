@@ -17,7 +17,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Run Hunet Auto Poster
+      - name: Run Hunet Auto Poster (AI)
         env:
           FIREBASE_PROJECT_ID: hunet-7212f
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/auto-post.mjs

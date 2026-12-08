@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Hunet - 헌터 익명 커뮤니티</title>
   <style>
     :root {
@@ -24,6 +27,14 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: rgba(250, 204, 21, 0.25);
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100dvh;
     }
 
     body {
@@ -33,6 +44,7 @@
       font-size: 13px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     a {
@@ -46,18 +58,23 @@
       color: inherit;
     }
 
+    button, [role="button"], label.author-check-label, label.notice-check-label {
+      touch-action: manipulation;
+    }
+
     /* 상단 일일 자동 변경 [SYSTEM] 공지 티커 */
     .system-ticker {
       background-color: #111111;
       color: #ffffff;
       border-bottom: 2px solid var(--accent);
       font-size: 12px;
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .system-ticker-inner {
       max-width: 980px;
       margin: 0 auto;
-      padding: 7px 14px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -66,7 +83,7 @@
 
     .system-left {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       min-width: 0;
       flex: 1;
@@ -81,6 +98,7 @@
       border-radius: 2px;
       letter-spacing: 0.04em;
       flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .system-message {
@@ -88,6 +106,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.45;
     }
 
     .system-date {
@@ -95,9 +114,10 @@
       font-size: 11px;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    /* 헤더 (세련된 모노톤 + 개나리색 로고) */
+    /* 헤더 */
     .site-header {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-light);
@@ -106,10 +126,11 @@
     .header-inner {
       max-width: 980px;
       margin: 0 auto;
-      padding: 15px 14px 13px;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .brand {
@@ -118,17 +139,18 @@
       gap: 10px;
       cursor: pointer;
       user-select: none;
+      min-width: 0;
     }
 
     .brand-mark {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       background-color: #111111;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      flex-shrink: 0;
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
       transition: transform 0.15s ease;
     }
@@ -151,6 +173,7 @@
       display: flex;
       flex-direction: column;
       line-height: 1.1;
+      min-width: 0;
     }
 
     .brand-title-row {
@@ -173,6 +196,7 @@
       border-radius: 2px;
       margin-left: 3px;
       transform: translateY(-2px);
+      flex-shrink: 0;
     }
 
     .brand-sub {
@@ -181,6 +205,22 @@
       font-weight: 600;
       letter-spacing: 0.02em;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-status {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .admin-btn {
@@ -188,13 +228,17 @@
       border: 1px solid var(--border-light);
       color: var(--text-sub);
       font-size: 11px;
-      padding: 4px 9px;
+      padding: 6px 10px;
       border-radius: 2px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 30px;
     }
 
     .admin-btn:hover {
@@ -212,7 +256,8 @@
     /* 메인 컨테이너 */
     .container {
       max-width: 980px;
-      margin: 14px auto 40px;
+      width: 100%;
+      margin: 14px auto 32px;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-light);
     }
@@ -223,27 +268,37 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border-dark);
-      padding: 0 12px;
+      padding: 0 10px 0 8px;
       background-color: var(--bg-surface);
-      overflow-x: auto;
+      gap: 8px;
     }
 
     .tabs {
       display: flex;
       align-items: center;
       gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
       background: none;
       border: none;
-      padding: 10px 12px;
+      padding: 11px 10px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-sub);
       cursor: pointer;
       position: relative;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .tab-btn:hover {
@@ -271,15 +326,24 @@
       border: 1px solid #eab308;
       font-weight: 800;
       font-size: 12px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 2px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .write-btn:hover {
       background-color: var(--accent-hover);
+    }
+
+    .write-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     /* 더쿠 스타일 고밀도 게시판 테이블 */
@@ -301,7 +365,7 @@
 
     .board-table td {
       border-bottom: 1px solid var(--border-light);
-      padding: 8px 6px;
+      padding: 9px 6px;
       font-size: 13px;
       vertical-align: middle;
     }
@@ -320,7 +384,7 @@
 
     .col-num { width: 58px; text-align: center; color: var(--text-muted); font-size: 12px; }
     .col-cat { width: 82px; text-align: center; color: var(--text-sub); font-size: 12px; }
-    .col-title { text-align: left; padding-left: 8px !important; }
+    .col-title { width: auto; text-align: left; padding-left: 8px !important; }
     .col-author { width: 72px; text-align: center; color: var(--text-sub); font-size: 12px; }
     .col-date { width: 74px; text-align: center; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
     .col-views { width: 56px; text-align: center; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -334,6 +398,7 @@
       font-size: 11px;
       padding: 1px 6px;
       border-radius: 2px;
+      white-space: nowrap;
     }
 
     .title-wrap {
@@ -341,6 +406,7 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
+      width: 100%;
     }
 
     .post-link {
@@ -349,6 +415,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
       color: var(--text-main);
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .post-link:hover {
@@ -382,13 +450,13 @@
 
     /* 빈 게시판 안내 */
     .empty-state {
-      padding: 72px 20px;
+      padding: 68px 20px;
       text-align: center;
       color: var(--text-muted);
     }
 
     .empty-state p {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       font-size: 13px;
     }
 
@@ -398,7 +466,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       background-color: var(--bg-subtle);
     }
 
@@ -406,16 +475,25 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
     }
 
     .search-box select,
     .search-box input {
       border: 1px solid var(--border-light);
       background-color: #ffffff;
-      padding: 5px 8px;
+      padding: 6px 8px;
       font-size: 12px;
       border-radius: 2px;
       outline: none;
+      min-height: 32px;
+    }
+
+    .search-box input {
+      flex: 1 1 120px;
+      min-width: 0;
     }
 
     .search-box input:focus,
@@ -427,11 +505,16 @@
       background-color: #111111;
       color: #ffffff;
       border: 1px solid #111111;
-      padding: 5px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
       border-radius: 2px;
       cursor: pointer;
+      white-space: nowrap;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-mono:hover {
@@ -442,11 +525,16 @@
       background-color: #ffffff;
       color: #111111;
       border: 1px solid var(--border-light);
-      padding: 5px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
       border-radius: 2px;
       cursor: pointer;
+      white-space: nowrap;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-outline:hover {
@@ -480,12 +568,15 @@
       color: #111111;
       margin-bottom: 8px;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .post-view-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 12px;
       color: var(--text-muted);
     }
@@ -493,17 +584,19 @@
     .post-view-meta-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .post-view-body {
-      min-height: 180px;
+      min-height: 160px;
       font-size: 14px;
       line-height: 1.75;
       color: #111111;
       white-space: pre-wrap;
       word-break: break-word;
-      padding: 8px 0 28px;
+      overflow-wrap: anywhere;
+      padding: 8px 0 24px;
     }
 
     .post-view-actions {
@@ -527,6 +620,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 36px;
     }
 
     .like-btn:hover {
@@ -577,13 +671,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
     }
 
     .comment-author-info {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
+      min-width: 0;
     }
 
     .anon-name {
@@ -600,6 +697,7 @@
       border-radius: 2px;
       border: 1px solid #eab308;
       line-height: 1.2;
+      white-space: nowrap;
     }
 
     .comment-date {
@@ -613,6 +711,7 @@
       color: #111111;
       white-space: pre-wrap;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .comment-del-btn {
@@ -621,6 +720,8 @@
       color: var(--text-muted);
       font-size: 11px;
       cursor: pointer;
+      white-space: nowrap;
+      padding: 2px 4px;
     }
 
     .comment-del-btn:hover {
@@ -636,7 +737,7 @@
 
     .comment-form textarea {
       width: 100%;
-      height: 68px;
+      height: 72px;
       border: 1px solid var(--border-light);
       background-color: #ffffff;
       padding: 8px;
@@ -653,22 +754,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
     .author-check-label {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 12px;
       color: var(--text-sub);
       cursor: pointer;
       user-select: none;
+      padding: 4px 0;
     }
 
     /* 글쓰기 폼 */
     .write-view {
-      padding: 20px;
+      padding: 18px 20px;
     }
 
     .write-view-title {
@@ -682,22 +785,24 @@
     .form-row {
       margin-bottom: 10px;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       gap: 8px;
     }
 
     .form-row select {
       border: 1px solid var(--border-light);
-      padding: 7px 10px;
+      padding: 8px 10px;
       background-color: #ffffff;
       outline: none;
-      min-width: 120px;
+      min-width: 112px;
+      flex-shrink: 0;
     }
 
     .form-row input[type="text"] {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       border: 1px solid var(--border-light);
-      padding: 7px 10px;
+      padding: 8px 10px;
       background-color: #ffffff;
       outline: none;
     }
@@ -711,15 +816,17 @@
     .notice-option-box {
       background-color: #111111;
       color: #ffffff;
-      padding: 8px 12px;
+      padding: 9px 12px;
       margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
       border-left: 4px solid var(--accent);
     }
 
-    .notice-option-box label {
+    .notice-option-box label.notice-check-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -731,7 +838,7 @@
 
     .write-textarea {
       width: 100%;
-      height: 300px;
+      height: 260px;
       border: 1px solid var(--border-light);
       padding: 12px;
       resize: vertical;
@@ -743,7 +850,7 @@
     .write-actions {
       display: flex;
       justify-content: flex-end;
-      gap: 6px;
+      gap: 8px;
     }
 
     /* 관리자 PIN 모달 */
@@ -754,13 +861,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 16px;
       z-index: 1000;
     }
 
     .modal-box {
       background-color: #ffffff;
       border: 1px solid #111111;
-      width: 320px;
+      width: 100%;
+      max-width: 320px;
       padding: 20px;
     }
 
@@ -783,8 +892,8 @@
     .modal-input {
       width: 100%;
       border: 1px solid #111111;
-      padding: 8px 10px;
-      font-size: 14px;
+      padding: 9px 10px;
+      font-size: 15px;
       letter-spacing: 0.2em;
       text-align: center;
       margin-bottom: 12px;
@@ -802,11 +911,78 @@
     }
 
     @media (max-width: 640px) {
-      .col-cat, .col-author, .col-views { display: none; }
+      .system-ticker-inner {
+        padding: 7px 12px;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .system-message {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        word-break: keep-all;
+        font-size: 11.5px;
+      }
+      .system-date {
+        font-size: 10.5px;
+        margin-top: 1px;
+      }
+      .header-inner {
+        padding: 12px;
+      }
+      .sync-status {
+        display: none;
+      }
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+      }
+      .brand-title {
+        font-size: 21px;
+      }
+      .brand-sub {
+        font-size: 9.5px;
+      }
+      .container {
+        margin: 8px auto 24px;
+        border-left: none;
+        border-right: none;
+      }
+      .category-bar {
+        padding: 0 8px 0 6px;
+      }
+      .tab-btn {
+        padding: 10px 8px;
+        font-size: 12.5px;
+      }
+      .col-cat, .col-author, .col-views {
+        display: none;
+      }
       .col-num { width: 44px; }
-      .col-date { width: 60px; }
+      .col-date { width: 54px; }
       .col-likes { width: 42px; }
-      .post-view { padding: 14px; }
+      .col-title {
+        padding-left: 6px !important;
+      }
+      .board-table td {
+        padding: 10px 4px;
+      }
+      .post-view, .write-view {
+        padding: 14px 12px;
+      }
+      .post-view-title {
+        font-size: 16px;
+      }
+      .form-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .form-row select {
+        width: 100%;
+      }
+      .write-textarea {
+        height: 220px;
+      }
     }
   </style>
 </head>
@@ -841,7 +1017,10 @@
           <span class="brand-sub">A.D.S HUNTER ANONYMOUS BOARD</span>
         </span>
       </div>
-      <button type="button" class="admin-btn" id="adminToggleBtn">관리자 인증</button>
+      <div class="header-right">
+        <span class="sync-status" id="syncStatusText">연결 확인 중...</span>
+        <button type="button" class="admin-btn" id="adminToggleBtn">관리자 인증</button>
+      </div>
     </div>
   </header>
 
@@ -878,7 +1057,7 @@
       </table>
 
       <div class="empty-state hidden" id="emptyState">
-        <p>아직 등록된 게시글이 없습니다. 첫 번째 글을 작성해 보세요.</p>
+        <p id="emptyStateText">아직 등록된 게시글이 없습니다. 첫 번째 글을 작성해 보세요.</p>
         <button type="button" class="write-btn" id="emptyWriteBtn">첫 글 쓰기</button>
       </div>
 
@@ -938,12 +1117,12 @@
               <input type="checkbox" id="commentAsAuthorCheck" />
               <span>글 작성자로 댓글 달기 ('작성자' 표시)</span>
             </label>
-            <button type="submit" class="write-btn">댓글 등록</button>
+            <button type="submit" class="write-btn" id="commentSubmitBtn">댓글 등록</button>
           </div>
         </form>
       </div>
 
-      <div style="margin-top: 16px; display: flex; justify-content: space-between;">
+      <div style="margin-top: 16px; display: flex; justify-content: space-between; gap: 8px;">
         <button type="button" class="btn-outline" id="backToListBtn">목록으로</button>
         <button type="button" class="write-btn" id="detailWriteBtn">글쓰기</button>
       </div>
@@ -954,7 +1133,7 @@
       <h2 class="write-view-title">새 게시글 작성 (완전 익명 · 무명)</h2>
       <form id="writeForm">
         <div id="adminNoticeOption" class="notice-option-box hidden">
-          <label>
+          <label class="notice-check-label">
             <input type="checkbox" id="isNoticeCheck" />
             <span>관리자 전용: 상단 고정 [공지]로 등록하기</span>
           </label>
@@ -976,7 +1155,7 @@
 
         <div class="write-actions">
           <button type="button" class="btn-outline" id="cancelWriteBtn">취소</button>
-          <button type="submit" class="write-btn">등록하기</button>
+          <button type="submit" class="write-btn" id="submitWriteBtn">등록하기</button>
         </div>
       </form>
     </section>
@@ -990,7 +1169,7 @@
         <span id="adminModalTitle">관리자 인증</span>
       </div>
       <p class="modal-desc" id="adminModalDesc"></p>
-      <input type="password" class="modal-input" id="adminPinInput" maxlength="8" placeholder="비밀번호 입력" />
+      <input type="password" inputmode="numeric" class="modal-input" id="adminPinInput" maxlength="8" placeholder="비밀번호 입력" />
       <div class="modal-actions">
         <button type="button" class="btn-outline" id="adminModalCancel">닫기</button>
         <button type="button" class="btn-mono" id="adminModalConfirm">확인</button>
@@ -998,497 +1177,736 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      /* =====================================================================
-         1. 세계관 기반 일일 자동 변경 [SYSTEM] 공지 목록
-      ===================================================================== */
-      const SYSTEM_NOTICES = [
-        "게이트 관제청 실시간 관측: 전국 주요 도심 대기 마나 농도 정상 범위 유지 중. 전조 현상 포착 시 즉시 대피 바랍니다.",
-        "각성관리부 안내: 미등록 각성 행위 및 허가 구역 외 이능 발동 시 각성자 관리법에 의거 등록증 정지 및 형사 처벌 대상입니다.",
-        "각성자 통합정보망(AWAKE) 정기 동기화 완료. 성인 대상 무료 의무 각성 검사는 전국 각성검사원에서 예약 가능합니다.",
-        "고등급 의무 공략제 안내: B급 이상 헌터는 주기적 국가 지정 위험 게이트 공략 의무를 이행해야 합니다. (미이행 시 AWAKE 앱 불이행자 표기)",
-        "경찰청 이능보안과 협조: 도심 내 불법 각성 능력 사용, 등록증 도용 및 불법 개조 아티팩트 암거래 집중 단속 기간입니다.",
-        "국방부 제707특수임무단 이능중대 및 기갑부대 대(對)마나 방어 태세 정상 가동 중. 오지 고위험 게이트 특수 작전 상시 대기.",
-        "국립 마나 의료원(서울미래대 병원 본원) 안내: 마나 역류, 마나 중독증 및 몬스터 저주 상해 전문 외래 진료 정상 운영 중.",
-        "헌터위키(Hunter Wiki) 서버 점검 완료. 최근 온결(ON:GYEOL)·성장[星葬] 길드 공략 데이터 및 보스 몬스터 패턴 도감이 갱신되었습니다.",
-        "게이트 관제청 경보 기준 안내: 게이트 발생 후 통상 7일 경과 시 던전 브레이크 위험이 급증하므로 공략 길드는 제한 시간을 준수하십시오.",
-        "비각성자 안전 수칙: 고농도 마나 구역 장시간 노출 시 세포 변이 및 마나 중독증이 유발될 수 있으니 통제선 내부 출입을 엄금합니다.",
-        "각성검사원 공지: 재각성 및 스킬 진화 발현 시 7일 이내 관할 각성검사원에 출석하여 각성치 재산출 및 각성등록증을 갱신해야 합니다.",
-        "A.D.S 15년 3월 던전 쇼크 추모 기간 안내: 2011년 지옥의 날 희생자 및 순직 헌터·국군 장병을 기리는 국가 추모식이 거행됩니다.",
-        "생산계 공인 공방 협회 안내: 고등급 마정석 및 몬스터 부산물 거래 시 각성관리부 정식 인증 감정서를 반드시 확인하시기 바랍니다.",
-        "헌터 연금·세제 지원 안내: 현역 공략자 및 국가 지정 공방 소속 생산계 각성자는 각성자 통합정보망에서 소득세 감면 증빙을 발급받을 수 있습니다."
-      ];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      increment,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      function initDailySystemNotice() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
+    /* =====================================================================
+       0. Firebase 설정 (본인 프로젝트의 firebaseConfig 값으로 교체하세요)
+    ===================================================================== */
+   const firebaseConfig = {
+  apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
+  authDomain: "hunet-7212f.firebaseapp.com",
+  databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
+  projectId: "hunet-7212f",
+  storageBucket: "hunet-7212f.firebasestorage.app",
+  messagingSenderId: "30170093493",
+  appId: "1:30170093493:web:b4dc4a67456be9f4a5ebfc",
+  measurementId: "G-RKP12HCBNZ"
+};
 
-        const dateSeed = year * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-        const noticeIndex = dateSeed % SYSTEM_NOTICES.length;
+    const COLLECTION_NAME = "hunet_posts";
 
-        const adsYear = year - 2011;
-        document.getElementById("systemNoticeText").textContent = SYSTEM_NOTICES[noticeIndex];
-        document.getElementById("systemDateText").textContent = `A.D.S ${adsYear} (${year}.${month}.${day})`;
+    function isFirebaseConfigured(cfg) {
+      return (
+        cfg &&
+        typeof cfg.apiKey === "string" &&
+        cfg.apiKey.trim() !== "" &&
+        !cfg.apiKey.startsWith("YOUR_") &&
+        cfg.projectId &&
+        !cfg.projectId.startsWith("YOUR_")
+      );
+    }
+
+    let db = null;
+    let postsColRef = null;
+    const useCloud = isFirebaseConfigured(FIREBASE_CONFIG);
+    const syncStatusEl = document.getElementById("syncStatusText");
+
+    if (useCloud) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        postsColRef = collection(db, COLLECTION_NAME);
+        syncStatusEl.textContent = "Firestore 동기화 중";
+      } catch (err) {
+        console.error("Firebase 초기화 오류:", err);
+        syncStatusEl.textContent = "로컬 모드";
+      }
+    } else {
+      syncStatusEl.textContent = "로컬 모드 (Config 미입력)";
+    }
+
+    /* =====================================================================
+       1. 안전한 스토리지 헬퍼 (모바일 앱/웹뷰 폴백 지원)
+    ===================================================================== */
+    const memoryFallback = {};
+
+    function readStorage(key) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : (memoryFallback[key] ?? null);
+      } catch (_) {
+        return memoryFallback[key] ?? null;
+      }
+    }
+
+    function writeStorage(key, value) {
+      memoryFallback[key] = value;
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    function readSession(key) {
+      try {
+        return sessionStorage.getItem(key);
+      } catch (_) {
+        return memoryFallback["ss_" + key] ?? null;
+      }
+    }
+
+    function writeSession(key, value) {
+      memoryFallback["ss_" + key] = value;
+      try {
+        sessionStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    function removeSession(key) {
+      delete memoryFallback["ss_" + key];
+      try {
+        sessionStorage.removeItem(key);
+      } catch (_) {}
+    }
+
+    /* =====================================================================
+       2. 세계관 기반 일일 자동 변경 [SYSTEM] 공지 목록
+    ===================================================================== */
+    const SYSTEM_NOTICES = [
+      "게이트 관제청 실시간 관측: 전국 주요 도심 대기 마나 농도 정상 범위 유지 중. 전조 현상 포착 시 즉시 대피 바랍니다.",
+      "각성관리부 안내: 미등록 각성 행위 및 허가 구역 외 이능 발동 시 각성자 관리법에 의거 등록증 정지 및 형사 처벌 대상입니다.",
+      "각성자 통합정보망(AWAKE) 정기 동기화 완료. 성인 대상 무료 의무 각성 검사는 전국 각성검사원에서 예약 가능합니다.",
+      "고등급 의무 공략제 안내: B급 이상 헌터는 주기적 국가 지정 위험 게이트 공략 의무를 이행해야 합니다. (미이행 시 AWAKE 앱 불이행자 표기)",
+      "경찰청 이능보안과 협조: 도심 내 불법 각성 능력 사용, 등록증 도용 및 불법 개조 아티팩트 암거래 집중 단속 기간입니다.",
+      "국방부 제707특수임무단 이능중대 및 기갑부대 대(對)마나 방어 태세 정상 가동 중. 오지 고위험 게이트 특수 작전 상시 대기.",
+      "국립 마나 의료원(서울미래대 병원 본원) 안내: 마나 역류, 마나 중독증 및 몬스터 저주 상해 전문 외래 진료 정상 운영 중.",
+      "헌터위키(Hunter Wiki) 서버 점검 완료. 최근 온결(ON:GYEOL)·성장[星葬] 길드 공략 데이터 및 보스 몬스터 패턴 도감이 갱신되었습니다.",
+      "게이트 관제청 경보 기준 안내: 게이트 발생 후 통상 7일 경과 시 던전 브레이크 위험이 급증하므로 공략 길드는 제한 시간을 준수하십시오.",
+      "비각성자 안전 수칙: 고농도 마나 구역 장시간 노출 시 세포 변이 및 마나 중독증이 유발될 수 있으니 통제선 내부 출입을 엄금합니다.",
+      "각성검사원 공지: 재각성 및 스킬 진화 발현 시 7일 이내 관할 각성검사원에 출석하여 각성치 재산출 및 각성등록증을 갱신해야 합니다.",
+      "A.D.S 15년 3월 던전 쇼크 추모 기간 안내: 2011년 지옥의 날 희생자 및 순직 헌터·국군 장병을 기리는 국가 추모식이 거행됩니다.",
+      "생산계 공인 공방 협회 안내: 고등급 마정석 및 몬스터 부산물 거래 시 각성관리부 정식 인증 감정서를 반드시 확인하시기 바랍니다.",
+      "헌터 연금·세제 지원 안내: 현역 공략자 및 국가 지정 공방 소속 생산계 각성자는 각성자 통합정보망에서 소득세 감면 증빙을 발급받을 수 있습니다."
+    ];
+
+    function initDailySystemNotice() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+
+      const dateSeed = year * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+      const noticeIndex = dateSeed % SYSTEM_NOTICES.length;
+
+      const adsYear = year - 2011;
+      document.getElementById("systemNoticeText").textContent = SYSTEM_NOTICES[noticeIndex];
+      document.getElementById("systemDateText").textContent = `A.D.S ${adsYear} (${year}.${month}.${day})`;
+    }
+
+    /* =====================================================================
+       3. 상태 관리 (관리자 비밀번호 '0000' 기본 설정)
+    ===================================================================== */
+    const STORAGE_KEYS = {
+      POSTS: "hunet_posts_v1",
+      SESSION_ID: "hunet_session_id_v1",
+      ADMIN_PIN: "hunet_admin_pin_v1",
+      ADMIN_AUTH: "hunet_admin_auth_v1",
+      LIKED_POSTS: "hunet_liked_posts_v1"
+    };
+
+    const DEFAULT_ADMIN_PIN = "0000";
+    writeStorage(STORAGE_KEYS.ADMIN_PIN, DEFAULT_ADMIN_PIN);
+
+    let sessionToken = readStorage(STORAGE_KEYS.SESSION_ID);
+    if (!sessionToken) {
+      sessionToken = "anon_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
+      writeStorage(STORAGE_KEYS.SESSION_ID, sessionToken);
+    }
+
+    let posts = [];
+    let likedPosts = [];
+    try {
+      posts = JSON.parse(readStorage(STORAGE_KEYS.POSTS) || "[]");
+      likedPosts = JSON.parse(readStorage(STORAGE_KEYS.LIKED_POSTS) || "[]");
+    } catch (_) {
+      posts = [];
+      likedPosts = [];
+    }
+
+    let isAdmin = readSession(STORAGE_KEYS.ADMIN_AUTH) === "true";
+    let currentCategory = "전체";
+    let searchQuery = "";
+    let searchType = "all";
+    let activePostId = null;
+
+    function saveLocalPosts() {
+      writeStorage(STORAGE_KEYS.POSTS, JSON.stringify(posts));
+    }
+
+    function saveLikedPosts() {
+      writeStorage(STORAGE_KEYS.LIKED_POSTS, JSON.stringify(likedPosts));
+    }
+
+    function formatShortDate(isoStr) {
+      const d = new Date(isoStr);
+      const now = new Date();
+      const isToday =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+
+      if (isToday) {
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatFullDate(isoStr) {
+      const d = new Date(isoStr);
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    /* =====================================================================
+       4. 실시간 Firestore 구독
+    ===================================================================== */
+    function subscribePosts() {
+      if (!db || !postsColRef) {
+        renderBoardList();
+        return;
       }
 
-      /* =====================================================================
-         2. 로컬 스토리지 상태 관리 (관리자 비밀번호 '0000' 기본 설정)
-      ===================================================================== */
-      const STORAGE_KEYS = {
-        POSTS: "hunet_posts_v1",
-        SESSION_ID: "hunet_session_id_v1",
-        ADMIN_PIN: "hunet_admin_pin_v1",
-        ADMIN_AUTH: "hunet_admin_auth_v1",
-        LIKED_POSTS: "hunet_liked_posts_v1"
-      };
+      onSnapshot(
+        postsColRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              category: data.category || "잡담",
+              title: data.title || "",
+              content: data.content || "",
+              isNotice: Boolean(data.isNotice),
+              authorToken: data.authorToken || "",
+              createdAt: data.createdAt || new Date().toISOString(),
+              views: Number(data.views || 0),
+              likes: Number(data.likes || 0),
+              comments: Array.isArray(data.comments) ? data.comments : []
+            });
+          });
 
-      const DEFAULT_ADMIN_PIN = "0000";
-      localStorage.setItem(STORAGE_KEYS.ADMIN_PIN, DEFAULT_ADMIN_PIN);
+          // 최신순 정렬
+          list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          posts = list;
+          saveLocalPosts();
+          syncStatusEl.textContent = "실시간 연결됨";
 
-      let sessionToken = localStorage.getItem(STORAGE_KEYS.SESSION_ID);
-      if (!sessionToken) {
-        sessionToken = "anon_" + Math.random().toString(36).slice(2, 11) + Date.now().toString(36);
-        localStorage.setItem(STORAGE_KEYS.SESSION_ID, sessionToken);
-      }
-
-      let posts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS) || "[]");
-      let likedPosts = JSON.parse(localStorage.getItem(STORAGE_KEYS.LIKED_POSTS) || "[]");
-      let isAdmin = sessionStorage.getItem(STORAGE_KEYS.ADMIN_AUTH) === "true";
-
-      let currentCategory = "전체";
-      let searchQuery = "";
-      let searchType = "all";
-      let activePostId = null;
-
-      function savePosts() {
-        localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify(posts));
-      }
-
-      function saveLikedPosts() {
-        localStorage.setItem(STORAGE_KEYS.LIKED_POSTS, JSON.stringify(likedPosts));
-      }
-
-      function formatShortDate(isoStr) {
-        const d = new Date(isoStr);
-        const now = new Date();
-        const isToday =
-          d.getFullYear() === now.getFullYear() &&
-          d.getMonth() === now.getMonth() &&
-          d.getDate() === now.getDate();
-
-        if (isToday) {
-          return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-        }
-        return `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-      }
-
-      function formatFullDate(isoStr) {
-        const d = new Date(isoStr);
-        return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-      }
-
-      /* =====================================================================
-         3. 뷰 전환 헬퍼
-      ===================================================================== */
-      const listView = document.getElementById("listView");
-      const detailView = document.getElementById("detailView");
-      const writeView = document.getElementById("writeView");
-
-      function showView(viewName) {
-        listView.classList.add("hidden");
-        detailView.classList.add("hidden");
-        writeView.classList.add("hidden");
-
-        if (viewName === "list") {
-          listView.classList.remove("hidden");
+          if (!listView.classList.contains("hidden")) {
+            renderBoardList();
+          }
+          if (!detailView.classList.contains("hidden") && activePostId) {
+            const currentPost = posts.find((p) => p.id === activePostId);
+            if (currentPost) {
+              syncDetailMetaOnly(currentPost);
+              renderComments(currentPost);
+            } else {
+              activePostId = null;
+              showView("list");
+            }
+          }
+        },
+        (err) => {
+          console.error("Firestore 구독 오류:", err);
+          syncStatusEl.textContent = "동기화 오류 (로컬 표시)";
           renderBoardList();
-        } else if (viewName === "detail") {
-          detailView.classList.remove("hidden");
-        } else if (viewName === "write") {
-          writeView.classList.remove("hidden");
-          updateWriteFormAdminUI();
         }
+      );
+    }
+
+    function syncDetailMetaOnly(post) {
+      document.getElementById("detailViews").textContent = post.views;
+      document.getElementById("detailLikesTop").textContent = post.likes;
+      document.getElementById("detailLikesBtn").textContent = post.likes;
+    }
+
+    /* =====================================================================
+       5. 뷰 전환 헬퍼
+    ===================================================================== */
+    const listView = document.getElementById("listView");
+    const detailView = document.getElementById("detailView");
+    const writeView = document.getElementById("writeView");
+
+    function showView(viewName) {
+      listView.classList.add("hidden");
+      detailView.classList.add("hidden");
+      writeView.classList.add("hidden");
+
+      if (viewName === "list") {
+        listView.classList.remove("hidden");
+        renderBoardList();
+      } else if (viewName === "detail") {
+        detailView.classList.remove("hidden");
+      } else if (viewName === "write") {
+        writeView.classList.remove("hidden");
+        updateWriteFormAdminUI();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =====================================================================
+       6. 게시판 목록 렌더링
+    ===================================================================== */
+    function renderBoardList() {
+      const tbody = document.getElementById("boardTbody");
+      const emptyState = document.getElementById("emptyState");
+      tbody.innerHTML = "";
+
+      const notices = posts.filter((p) => p.isNotice);
+      let normalPosts = posts.filter((p) => !p.isNotice);
+
+      if (currentCategory !== "전체") {
+        normalPosts = normalPosts.filter((p) => p.category === currentCategory);
       }
 
-      /* =====================================================================
-         4. 게시판 목록 렌더링
-      ===================================================================== */
-      function renderBoardList() {
-        const tbody = document.getElementById("boardTbody");
-        const emptyState = document.getElementById("emptyState");
-        tbody.innerHTML = "";
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.trim().toLowerCase();
+        normalPosts = normalPosts.filter((p) => {
+          if (searchType === "title") return p.title.toLowerCase().includes(q);
+          if (searchType === "content") return p.content.toLowerCase().includes(q);
+          return p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
+        });
+      }
 
-        const notices = posts.filter((p) => p.isNotice);
-        let normalPosts = posts.filter((p) => !p.isNotice);
+      const combined = [...notices, ...normalPosts];
 
-        if (currentCategory !== "전체") {
-          normalPosts = normalPosts.filter((p) => p.category === currentCategory);
+      if (combined.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      combined.forEach((post, idx) => {
+        const tr = document.createElement("tr");
+        if (post.isNotice) tr.classList.add("notice-row");
+
+        const displayNum = post.isNotice
+          ? `<span class="notice-tag">공지</span>`
+          : normalPosts.length - (idx - notices.length);
+
+        const commentCount = post.comments ? post.comments.length : 0;
+        const commentBadge = commentCount > 0 ? `<span class="comment-count">${commentCount}</span>` : "";
+        const hotBadge = !post.isNotice && post.likes >= 10 ? `<span class="hot-badge">HOT</span>` : "";
+
+        tr.innerHTML = `
+          <td class="col-num">${displayNum}</td>
+          <td class="col-cat">${post.isNotice ? "공지" : escapeHtml(post.category)}</td>
+          <td class="col-title">
+            <div class="title-wrap">
+              <a class="post-link" data-id="${post.id}">${escapeHtml(post.title)}</a>
+              ${commentBadge}
+              ${hotBadge}
+            </div>
+          </td>
+          <td class="col-author">무명</td>
+          <td class="col-date">${formatShortDate(post.createdAt)}</td>
+          <td class="col-views">${post.views}</td>
+          <td class="col-likes">${post.likes}</td>
+        `;
+
+        tr.querySelector(".post-link").addEventListener("click", () => openPostDetail(post.id));
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* =====================================================================
+       7. 게시글 상세 & 댓글 ('작성자' 자동 판별 및 배지 표시)
+    ===================================================================== */
+    async function openPostDetail(postId) {
+      const post = posts.find((p) => p.id === postId);
+      if (!post) return;
+
+      activePostId = postId;
+      post.views += 1;
+
+      if (db) {
+        try {
+          await updateDoc(doc(db, COLLECTION_NAME, postId), {
+            views: increment(1)
+          });
+        } catch (err) {
+          console.error("조회수 업데이트 오류:", err);
         }
+      } else {
+        saveLocalPosts();
+      }
 
-        if (searchQuery.trim() !== "") {
-          const q = searchQuery.trim().toLowerCase();
-          normalPosts = normalPosts.filter((p) => {
-            if (searchType === "title") return p.title.toLowerCase().includes(q);
-            if (searchType === "content") return p.content.toLowerCase().includes(q);
-            return p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
+      document.getElementById("detailCat").innerHTML = post.isNotice
+        ? `<span class="notice-tag">공지</span> <span>운영 공지사항</span>`
+        : `[${escapeHtml(post.category)}]`;
+      document.getElementById("detailTitle").textContent = post.title;
+      document.getElementById("detailDate").textContent = formatFullDate(post.createdAt);
+      document.getElementById("detailViews").textContent = post.views;
+      document.getElementById("detailLikesTop").textContent = post.likes;
+      document.getElementById("detailLikesBtn").textContent = post.likes;
+      document.getElementById("detailBody").textContent = post.content;
+
+      const canDeletePost = post.authorToken === sessionToken || isAdmin;
+      const delBtn = document.getElementById("deletePostBtn");
+      if (canDeletePost) {
+        delBtn.classList.remove("hidden");
+      } else {
+        delBtn.classList.add("hidden");
+      }
+
+      const isAuthorOfPost = post.authorToken === sessionToken;
+      document.getElementById("commentAsAuthorCheck").checked = isAuthorOfPost;
+
+      renderComments(post);
+      showView("detail");
+    }
+
+    function renderComments(post) {
+      const listEl = document.getElementById("commentList");
+      const countEl = document.getElementById("detailCommentCount");
+      const comments = post.comments || [];
+      countEl.textContent = comments.length;
+      listEl.innerHTML = "";
+
+      if (comments.length === 0) {
+        listEl.innerHTML = `<div style="padding: 20px 8px; color: #888888; font-size: 12px; text-align: center;">등록된 댓글이 없습니다.</div>`;
+        return;
+      }
+
+      comments.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "comment-item" + (c.isPostAuthor ? " is-author" : "");
+
+        const authorBadgeHtml = c.isPostAuthor ? `<span class="author-badge">작성자</span>` : "";
+        const canDeleteComment = c.authorToken === sessionToken || isAdmin;
+
+        item.innerHTML = `
+          <div class="comment-top">
+            <div class="comment-author-info">
+              <span class="anon-name">무명</span>
+              ${authorBadgeHtml}
+              <span class="comment-date">${formatFullDate(c.createdAt)}</span>
+            </div>
+            ${canDeleteComment ? `<button type="button" class="comment-del-btn" data-cid="${c.id}">삭제</button>` : ""}
+          </div>
+          <div class="comment-text">${escapeHtml(c.content)}</div>
+        `;
+
+        if (canDeleteComment) {
+          item.querySelector(".comment-del-btn").addEventListener("click", async () => {
+            const nextComments = (post.comments || []).filter((item) => item.id !== c.id);
+            post.comments = nextComments;
+            if (db) {
+              try {
+                await updateDoc(doc(db, COLLECTION_NAME, post.id), { comments: nextComments });
+              } catch (err) {
+                console.error("댓글 삭제 오류:", err);
+                alert("댓글 삭제 중 오류가 발생했습니다.");
+              }
+            } else {
+              saveLocalPosts();
+              renderComments(post);
+            }
           });
         }
 
-        const combined = [...notices, ...normalPosts];
+        listEl.appendChild(item);
+      });
+    }
 
-        if (combined.length === 0) {
-          emptyState.classList.remove("hidden");
-          return;
+    document.getElementById("commentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activePostId) return;
+      const post = posts.find((p) => p.id === activePostId);
+      if (!post) return;
+
+      const input = document.getElementById("commentInput");
+      const submitBtn = document.getElementById("commentSubmitBtn");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const asAuthor = document.getElementById("commentAsAuthorCheck").checked;
+      const newComment = {
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        authorToken: sessionToken,
+        isPostAuthor: asAuthor,
+        content: text,
+        createdAt: new Date().toISOString()
+      };
+
+      const nextComments = [...(post.comments || []), newComment];
+      post.comments = nextComments;
+      input.value = "";
+
+      if (db) {
+        submitBtn.disabled = true;
+        try {
+          await updateDoc(doc(db, COLLECTION_NAME, post.id), { comments: nextComments });
+        } catch (err) {
+          console.error("댓글 등록 오류:", err);
+          alert("댓글 등록 중 오류가 발생했습니다.");
+        } finally {
+          submitBtn.disabled = false;
         }
-        emptyState.classList.add("hidden");
-
-        combined.forEach((post, idx) => {
-          const tr = document.createElement("tr");
-          if (post.isNotice) tr.classList.add("notice-row");
-
-          const displayNum = post.isNotice
-            ? `<span class="notice-tag">공지</span>`
-            : normalPosts.length - (idx - notices.length);
-
-          const commentCount = post.comments ? post.comments.length : 0;
-          const commentBadge = commentCount > 0 ? `<span class="comment-count">${commentCount}</span>` : "";
-          const hotBadge = !post.isNotice && post.likes >= 10 ? `<span class="hot-badge">HOT</span>` : "";
-
-          tr.innerHTML = `
-            <td class="col-num">${displayNum}</td>
-            <td class="col-cat">${post.isNotice ? "공지" : escapeHtml(post.category)}</td>
-            <td class="col-title">
-              <div class="title-wrap">
-                <a class="post-link" data-id="${post.id}">${escapeHtml(post.title)}</a>
-                ${commentBadge}
-                ${hotBadge}
-              </div>
-            </td>
-            <td class="col-author">무명</td>
-            <td class="col-date">${formatShortDate(post.createdAt)}</td>
-            <td class="col-views">${post.views}</td>
-            <td class="col-likes">${post.likes}</td>
-          `;
-
-          tr.querySelector(".post-link").addEventListener("click", () => openPostDetail(post.id));
-          tbody.appendChild(tr);
-        });
-      }
-
-      /* =====================================================================
-         5. 게시글 상세 & 댓글 ('작성자' 자동 판별 및 배지 표시)
-      ===================================================================== */
-      function openPostDetail(postId) {
-        const post = posts.find((p) => p.id === postId);
-        if (!post) return;
-
-        post.views += 1;
-        savePosts();
-        activePostId = postId;
-
-        document.getElementById("detailCat").innerHTML = post.isNotice
-          ? `<span class="notice-tag">공지</span> <span>운영 공지사항</span>`
-          : `[${escapeHtml(post.category)}]`;
-        document.getElementById("detailTitle").textContent = post.title;
-        document.getElementById("detailDate").textContent = formatFullDate(post.createdAt);
-        document.getElementById("detailViews").textContent = post.views;
-        document.getElementById("detailLikesTop").textContent = post.likes;
-        document.getElementById("detailLikesBtn").textContent = post.likes;
-        document.getElementById("detailBody").textContent = post.content;
-
-        const canDeletePost = post.authorToken === sessionToken || isAdmin;
-        const delBtn = document.getElementById("deletePostBtn");
-        if (canDeletePost) {
-          delBtn.classList.remove("hidden");
-        } else {
-          delBtn.classList.add("hidden");
-        }
-
-        const isAuthorOfPost = post.authorToken === sessionToken;
-        document.getElementById("commentAsAuthorCheck").checked = isAuthorOfPost;
-
+      } else {
+        saveLocalPosts();
         renderComments(post);
-        showView("detail");
+      }
+    });
+
+    document.getElementById("likePostBtn").addEventListener("click", async () => {
+      if (!activePostId) return;
+      const post = posts.find((p) => p.id === activePostId);
+      if (!post) return;
+
+      if (likedPosts.includes(post.id)) {
+        alert("이미 추천한 게시글입니다.");
+        return;
       }
 
-      function renderComments(post) {
-        const listEl = document.getElementById("commentList");
-        const countEl = document.getElementById("detailCommentCount");
-        const comments = post.comments || [];
-        countEl.textContent = comments.length;
-        listEl.innerHTML = "";
+      post.likes += 1;
+      likedPosts.push(post.id);
+      saveLikedPosts();
 
-        if (comments.length === 0) {
-          listEl.innerHTML = `<div style="padding: 20px 8px; color: #888888; font-size: 12px; text-align: center;">등록된 댓글이 없습니다.</div>`;
-          return;
+      if (db) {
+        try {
+          await updateDoc(doc(db, COLLECTION_NAME, post.id), { likes: increment(1) });
+        } catch (err) {
+          console.error("추천 업데이트 오류:", err);
         }
-
-        comments.forEach((c) => {
-          const item = document.createElement("div");
-          item.className = "comment-item" + (c.isPostAuthor ? " is-author" : "");
-
-          const authorBadgeHtml = c.isPostAuthor ? `<span class="author-badge">작성자</span>` : "";
-          const canDeleteComment = c.authorToken === sessionToken || isAdmin;
-
-          item.innerHTML = `
-            <div class="comment-top">
-              <div class="comment-author-info">
-                <span class="anon-name">무명</span>
-                ${authorBadgeHtml}
-                <span class="comment-date">${formatFullDate(c.createdAt)}</span>
-              </div>
-              ${canDeleteComment ? `<button type="button" class="comment-del-btn" data-cid="${c.id}">삭제</button>` : ""}
-            </div>
-            <div class="comment-text">${escapeHtml(c.content)}</div>
-          `;
-
-          if (canDeleteComment) {
-            item.querySelector(".comment-del-btn").addEventListener("click", () => {
-              post.comments = post.comments.filter((item) => item.id !== c.id);
-              savePosts();
-              renderComments(post);
-            });
-          }
-
-          listEl.appendChild(item);
-        });
+      } else {
+        saveLocalPosts();
+        syncDetailMetaOnly(post);
       }
+    });
 
-      document.getElementById("commentForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!activePostId) return;
-        const post = posts.find((p) => p.id === activePostId);
-        if (!post) return;
+    document.getElementById("deletePostBtn").addEventListener("click", async () => {
+      if (!activePostId) return;
+      if (!confirm("이 게시글을 삭제하시겠습니까?")) return;
 
-        const input = document.getElementById("commentInput");
-        const text = input.value.trim();
-        if (!text) return;
+      const targetId = activePostId;
+      activePostId = null;
 
-        const asAuthor = document.getElementById("commentAsAuthorCheck").checked;
-
-        if (!post.comments) post.comments = [];
-        post.comments.push({
-          id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          authorToken: sessionToken,
-          isPostAuthor: asAuthor,
-          content: text,
-          createdAt: new Date().toISOString()
-        });
-
-        savePosts();
-        input.value = "";
-        renderComments(post);
-      });
-
-      document.getElementById("likePostBtn").addEventListener("click", () => {
-        if (!activePostId) return;
-        const post = posts.find((p) => p.id === activePostId);
-        if (!post) return;
-
-        if (likedPosts.includes(post.id)) {
-          alert("이미 추천한 게시글입니다.");
-          return;
-        }
-
-        post.likes += 1;
-        likedPosts.push(post.id);
-        savePosts();
-        saveLikedPosts();
-
-        document.getElementById("detailLikesTop").textContent = post.likes;
-        document.getElementById("detailLikesBtn").textContent = post.likes;
-      });
-
-      document.getElementById("deletePostBtn").addEventListener("click", () => {
-        if (!activePostId) return;
-        if (!confirm("이 게시글을 삭제하시겠습니까?")) return;
-        posts = posts.filter((p) => p.id !== activePostId);
-        savePosts();
-        activePostId = null;
-        showView("list");
-      });
-
-      /* =====================================================================
-         6. 글쓰기 & 관리자 전용 공지 등록
-      ===================================================================== */
-      function updateWriteFormAdminUI() {
-        const adminOptionBox = document.getElementById("adminNoticeOption");
-        const isNoticeCheck = document.getElementById("isNoticeCheck");
-        if (isAdmin) {
-          adminOptionBox.classList.remove("hidden");
-        } else {
-          adminOptionBox.classList.add("hidden");
-          isNoticeCheck.checked = false;
-        }
-      }
-
-      document.getElementById("writeForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const category = document.getElementById("writeCat").value;
-        const title = document.getElementById("writeTitle").value.trim();
-        const content = document.getElementById("writeContent").value.trim();
-        const isNotice = isAdmin && document.getElementById("isNoticeCheck").checked;
-
-        if (!title || !content) return;
-
-        const newPost = {
-          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          category: isNotice ? "공지" : category,
-          title,
-          content,
-          isNotice,
-          authorToken: sessionToken,
-          createdAt: new Date().toISOString(),
-          views: 0,
-          likes: 0,
-          comments: []
-        };
-
-        posts.unshift(newPost);
-        savePosts();
-
-        document.getElementById("writeTitle").value = "";
-        document.getElementById("writeContent").value = "";
-        document.getElementById("isNoticeCheck").checked = false;
-
-        openPostDetail(newPost.id);
-      });
-
-      /* =====================================================================
-         7. 관리자 PIN 인증 (비밀번호 '0000'으로 설정됨)
-      ===================================================================== */
-      const adminToggleBtn = document.getElementById("adminToggleBtn");
-      const adminModal = document.getElementById("adminModal");
-      const adminModalTitle = document.getElementById("adminModalTitle");
-      const adminModalDesc = document.getElementById("adminModalDesc");
-      const adminPinInput = document.getElementById("adminPinInput");
-
-      function updateAdminButtonState() {
-        if (isAdmin) {
-          adminToggleBtn.classList.add("active");
-          adminToggleBtn.textContent = "관리자 인증됨 (해제)";
-        } else {
-          adminToggleBtn.classList.remove("active");
-          adminToggleBtn.textContent = "관리자 인증";
-        }
-        updateWriteFormAdminUI();
-      }
-
-      adminToggleBtn.addEventListener("click", () => {
-        if (isAdmin) {
-          if (confirm("관리자 인증을 해제하시겠습니까?")) {
-            isAdmin = false;
-            sessionStorage.removeItem(STORAGE_KEYS.ADMIN_AUTH);
-            updateAdminButtonState();
-            if (!detailView.classList.contains("hidden") && activePostId) {
-              openPostDetail(activePostId);
-            }
-          }
-          return;
-        }
-
-        adminPinInput.value = "";
-        adminModalTitle.textContent = "관리자 인증";
-        adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성 권한이 활성화됩니다.";
-        adminModal.classList.remove("hidden");
-        adminPinInput.focus();
-      });
-
-      document.getElementById("adminModalCancel").addEventListener("click", () => {
-        adminModal.classList.add("hidden");
-      });
-
-      document.getElementById("adminModalConfirm").addEventListener("click", () => {
-        const entered = adminPinInput.value.trim();
-        const savedPin = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || DEFAULT_ADMIN_PIN;
-
-        if (entered === savedPin) {
-          isAdmin = true;
-          sessionStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, "true");
-          adminModal.classList.add("hidden");
-          updateAdminButtonState();
-        } else {
-          alert("비밀번호가 일치하지 않습니다.");
-          adminPinInput.value = "";
-          adminPinInput.focus();
-        }
-      });
-
-      adminPinInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          document.getElementById("adminModalConfirm").click();
-        }
-      });
-
-      /* =====================================================================
-         8. 탭, 검색, 네비게이션 이벤트 연결
-      ===================================================================== */
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentCategory = btn.dataset.cat;
+      if (db) {
+        try {
+          await deleteDoc(doc(db, COLLECTION_NAME, targetId));
           showView("list");
-        });
-      });
-
-      document.getElementById("brandHome").addEventListener("click", () => {
-        currentCategory = "전체";
-        searchQuery = "";
-        document.getElementById("searchInput").value = "";
-        document.getElementById("resetSearchBtn").classList.add("hidden");
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.cat === "전체");
-        });
+        } catch (err) {
+          console.error("게시글 삭제 오류:", err);
+          alert("게시글 삭제 중 오류가 발생했습니다.");
+        }
+      } else {
+        posts = posts.filter((p) => p.id !== targetId);
+        saveLocalPosts();
         showView("list");
-      });
+      }
+    });
 
-      ["openWriteBtn", "emptyWriteBtn", "footerWriteBtn", "detailWriteBtn"].forEach((id) => {
-        document.getElementById(id).addEventListener("click", () => showView("write"));
-      });
+    /* =====================================================================
+       8. 글쓰기 & 관리자 전용 공지 등록
+    ===================================================================== */
+    function updateWriteFormAdminUI() {
+      const adminOptionBox = document.getElementById("adminNoticeOption");
+      const isNoticeCheck = document.getElementById("isNoticeCheck");
+      if (isAdmin) {
+        adminOptionBox.classList.remove("hidden");
+      } else {
+        adminOptionBox.classList.add("hidden");
+        isNoticeCheck.checked = false;
+      }
+    }
 
-      document.getElementById("cancelWriteBtn").addEventListener("click", () => showView("list"));
-      document.getElementById("backToListBtn").addEventListener("click", () => showView("list"));
+    document.getElementById("writeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const category = document.getElementById("writeCat").value;
+      const title = document.getElementById("writeTitle").value.trim();
+      const content = document.getElementById("writeContent").value.trim();
+      const isNotice = isAdmin && document.getElementById("isNoticeCheck").checked;
+      const submitBtn = document.getElementById("submitWriteBtn");
 
-      document.getElementById("searchBtn").addEventListener("click", () => {
-        searchType = document.getElementById("searchType").value;
-        searchQuery = document.getElementById("searchInput").value;
-        if (searchQuery.trim() !== "") {
-          document.getElementById("resetSearchBtn").classList.remove("hidden");
+      if (!title || !content) return;
+
+      const payload = {
+        category: isNotice ? "공지" : category,
+        title,
+        content,
+        isNotice,
+        authorToken: sessionToken,
+        createdAt: new Date().toISOString(),
+        views: 0,
+        likes: 0,
+        comments: []
+      };
+
+      document.getElementById("writeTitle").value = "";
+      document.getElementById("writeContent").value = "";
+      document.getElementById("isNoticeCheck").checked = false;
+
+      if (db && postsColRef) {
+        submitBtn.disabled = true;
+        try {
+          const docRef = await addDoc(postsColRef, payload);
+          showView("list");
+          setTimeout(() => openPostDetail(docRef.id), 120);
+        } catch (err) {
+          console.error("게시글 등록 오류:", err);
+          alert("게시글 등록에 실패했습니다. Firestore 설정과 규칙을 확인해 주세요.");
+        } finally {
+          submitBtn.disabled = false;
         }
-        renderBoardList();
-      });
+      } else {
+        const localPost = { id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), ...payload };
+        posts.unshift(localPost);
+        saveLocalPosts();
+        openPostDetail(localPost.id);
+      }
+    });
 
-      document.getElementById("searchInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          document.getElementById("searchBtn").click();
+    /* =====================================================================
+       9. 관리자 PIN 인증 (비밀번호 '0000')
+    ===================================================================== */
+    const adminToggleBtn = document.getElementById("adminToggleBtn");
+    const adminModal = document.getElementById("adminModal");
+    const adminModalTitle = document.getElementById("adminModalTitle");
+    const adminModalDesc = document.getElementById("adminModalDesc");
+    const adminPinInput = document.getElementById("adminPinInput");
+
+    function updateAdminButtonState() {
+      if (isAdmin) {
+        adminToggleBtn.classList.add("active");
+        adminToggleBtn.textContent = "관리자 인증됨 (해제)";
+      } else {
+        adminToggleBtn.classList.remove("active");
+        adminToggleBtn.textContent = "관리자 인증";
+      }
+      updateWriteFormAdminUI();
+    }
+
+    adminToggleBtn.addEventListener("click", () => {
+      if (isAdmin) {
+        if (confirm("관리자 인증을 해제하시겠습니까?")) {
+          isAdmin = false;
+          removeSession(STORAGE_KEYS.ADMIN_AUTH);
+          updateAdminButtonState();
+          if (!detailView.classList.contains("hidden") && activePostId) {
+            openPostDetail(activePostId);
+          }
         }
-      });
-
-      document.getElementById("resetSearchBtn").addEventListener("click", () => {
-        searchQuery = "";
-        document.getElementById("searchInput").value = "";
-        document.getElementById("resetSearchBtn").classList.add("hidden");
-        renderBoardList();
-      });
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
+        return;
       }
 
-      initDailySystemNotice();
-      updateAdminButtonState();
+      adminPinInput.value = "";
+      adminModalTitle.textContent = "관리자 인증";
+      adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성 권한이 활성화됩니다.";
+      adminModal.classList.remove("hidden");
+      adminPinInput.focus();
+    });
+
+    document.getElementById("adminModalCancel").addEventListener("click", () => {
+      adminModal.classList.add("hidden");
+    });
+
+    document.getElementById("adminModalConfirm").addEventListener("click", () => {
+      const entered = adminPinInput.value.trim();
+      const savedPin = readStorage(STORAGE_KEYS.ADMIN_PIN) || DEFAULT_ADMIN_PIN;
+
+      if (entered === savedPin) {
+        isAdmin = true;
+        writeSession(STORAGE_KEYS.ADMIN_AUTH, "true");
+        adminModal.classList.add("hidden");
+        updateAdminButtonState();
+      } else {
+        alert("비밀번호가 일치하지 않습니다.");
+        adminPinInput.value = "";
+        adminPinInput.focus();
+      }
+    });
+
+    adminPinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("adminModalConfirm").click();
+      }
+    });
+
+    /* =====================================================================
+       10. 탭, 검색, 네비게이션 이벤트 연결
+    ===================================================================== */
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.cat;
+        showView("list");
+      });
+    });
+
+    document.getElementById("brandHome").addEventListener("click", () => {
+      currentCategory = "전체";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("resetSearchBtn").classList.add("hidden");
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cat === "전체");
+      });
+      showView("list");
+    });
+
+    ["openWriteBtn", "emptyWriteBtn", "footerWriteBtn", "detailWriteBtn"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => showView("write"));
+    });
+
+    document.getElementById("cancelWriteBtn").addEventListener("click", () => showView("list"));
+    document.getElementById("backToListBtn").addEventListener("click", () => showView("list"));
+
+    document.getElementById("searchBtn").addEventListener("click", () => {
+      searchType = document.getElementById("searchType").value;
+      searchQuery = document.getElementById("searchInput").value;
+      if (searchQuery.trim() !== "") {
+        document.getElementById("resetSearchBtn").classList.remove("hidden");
+      }
       renderBoardList();
-    })();
+    });
+
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        document.getElementById("searchBtn").click();
+      }
+    });
+
+    document.getElementById("resetSearchBtn").addEventListener("click", () => {
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("resetSearchBtn").classList.add("hidden");
+      renderBoardList();
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    initDailySystemNotice();
+    updateAdminButtonState();
+    subscribePosts();
   </script>
 </body>
 </html>

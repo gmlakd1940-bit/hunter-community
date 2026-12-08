@@ -1,0 +1,23 @@
+name: Hunet Auto Post Daily
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  publish-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Hunet Auto Poster
+        env:
+          FIREBASE_PROJECT_ID: hunet-7212f
+        run: node scripts/auto-post.mjs

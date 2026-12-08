@@ -6,17 +6,7 @@
   <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Hunet - 헌터 익명 커뮤니티</title>
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Hunet - 헌터 익명 커뮤니티" />
-  <meta property="og:description" content="A.D.S HUNTER ANONYMOUS BOARD" />
-  <meta property="og:url" content="https://hunter-community.vercel.app/" />
-  <meta property="og:image" content="https://hunter-community.vercel.app/og-image.png" />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Hunet - 헌터 익명 커뮤니티" />
-  <meta name="twitter:description" content="A.D.S 헌터 익명 게시판" />
-  <meta name="twitter:image" content="https://hunter-community.vercel.app/og-image.png" />
+  <title>Hunet - 각성자 익명 커뮤니티</title>
   <style>
     :root {
       --bg-page: #f4f4f5;
@@ -369,7 +359,6 @@
       cursor: not-allowed;
     }
 
-    /* 상단 실시간 인기글 하이라이트 영역 */
     .hot-board-box {
       background-color: #fefce8;
       border-bottom: 1px solid #fde047;
@@ -511,7 +500,7 @@
     }
 
     .col-num { width: 58px; text-align: center; color: var(--text-muted); font-size: 12px; }
-    .col-cat { width: 82px; text-align: center; color: var(--text-sub); font-size: 12px; }
+    .col-cat { width: 84px; text-align: center; color: var(--text-sub); font-size: 12px; }
     .col-title { width: auto; text-align: left; padding-left: 8px !important; }
     .col-author { width: 72px; text-align: center; color: var(--text-sub); font-size: 12px; }
     .col-date { width: 74px; text-align: center; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -527,6 +516,19 @@
       padding: 1px 6px;
       border-radius: 2px;
       white-space: nowrap;
+    }
+
+    .qna-tag {
+      display: inline-block;
+      background-color: #fef9c3;
+      color: #111111;
+      border: 1px solid #eab308;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .title-wrap {
@@ -686,7 +688,7 @@
     .post-view-header {
       border-bottom: 1px solid var(--border-light);
       padding-bottom: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .post-view-cat {
@@ -725,6 +727,68 @@
       gap: 8px;
     }
 
+    .admin-control-panel {
+      background-color: #111111;
+      color: #ffffff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .admin-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-control-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #e4e4e7;
+      font-weight: 600;
+    }
+
+    .admin-control-group input[type="number"] {
+      width: 68px;
+      background-color: #27272a;
+      border: 1px solid #52525b;
+      color: var(--accent);
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 2px;
+      text-align: right;
+      outline: none;
+    }
+
+    .admin-control-group input[type="number"]:focus,
+    .admin-control-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .admin-control-group select {
+      background-color: #27272a;
+      border: 1px solid #52525b;
+      color: #ffffff;
+      padding: 4px 8px;
+      border-radius: 2px;
+      outline: none;
+      min-height: 28px;
+    }
+
     .post-view-images {
       display: flex;
       flex-direction: column;
@@ -754,7 +818,6 @@
       padding: 4px 0 24px;
     }
 
-    /* 추천 / 비추 버튼 영역 */
     .post-view-actions {
       display: flex;
       align-items: center;
@@ -835,7 +898,6 @@
       color: #ffffff;
     }
 
-    /* 댓글 & 대댓글 영역 */
     .comments-section {
       padding-top: 16px;
     }
@@ -955,7 +1017,6 @@
       text-decoration: underline;
     }
 
-    /* 인라인 대댓글 입력 폼 */
     .inline-reply-box {
       margin-top: 8px;
       padding: 10px;
@@ -1404,6 +1465,7 @@
       <div class="tabs" id="categoryTabs">
         <button type="button" class="tab-btn active" data-cat="전체">전체</button>
         <button type="button" class="tab-btn" data-cat="인기"><span class="tab-hot-dot"></span>인기</button>
+        <button type="button" class="tab-btn" data-cat="질문">질문</button>
         <button type="button" class="tab-btn" data-cat="잡담">잡담</button>
         <button type="button" class="tab-btn" data-cat="게이트/던전">게이트/던전</button>
         <button type="button" class="tab-btn" data-cat="길드/랭커">길드/랭커</button>
@@ -1480,10 +1542,40 @@
         </div>
       </div>
 
+      <!-- 관리자 전용 제어 패널: 수치 조작 + 다른 탭으로 이동 -->
+      <div class="admin-control-panel hidden" id="adminControlPanel">
+        <div class="admin-control-row">
+          <div class="admin-control-group">
+            <span class="system-badge">ADMIN 수치 조작</span>
+            <label>조회 <input type="number" id="adminViewsInput" min="0" /></label>
+            <label>추천 <input type="number" id="adminLikesInput" min="0" /></label>
+            <label>비추 <input type="number" id="adminDislikesInput" min="0" /></label>
+          </div>
+          <button type="button" class="write-btn" id="applyAdminStatsBtn">수치 적용</button>
+        </div>
+
+        <div class="admin-control-row">
+          <div class="admin-control-group">
+            <span class="system-badge">ADMIN 탭 이동</span>
+            <label>
+              대상 탭
+              <select id="adminMoveCatSelect">
+                <option value="질문">질문</option>
+                <option value="잡담">잡담</option>
+                <option value="게이트/던전">게이트/던전</option>
+                <option value="길드/랭커">길드/랭커</option>
+                <option value="아티팩트">아티팩트</option>
+                <option value="정보/위키">정보/위키</option>
+              </select>
+            </label>
+          </div>
+          <button type="button" class="btn-outline" id="applyAdminMoveBtn">탭 이동</button>
+        </div>
+      </div>
+
       <div class="post-view-images hidden" id="detailImages"></div>
       <div class="post-view-body" id="detailBody"></div>
 
-      <!-- 추천 / 비추 액션 영역 -->
       <div class="post-view-actions">
         <button type="button" class="like-btn" id="likePostBtn">
           <span>추천</span>
@@ -1533,6 +1625,7 @@
 
         <div class="form-row">
           <select id="writeCat">
+            <option value="질문">질문</option>
             <option value="잡담">잡담</option>
             <option value="게이트/던전">게이트/던전</option>
             <option value="길드/랭커">길드/랭커</option>
@@ -1585,7 +1678,6 @@
   <!-- 1단계: 게시판 코어 스크립트 (기존 데이터 키 'hunet_posts_v1' 유지) -->
   <script>
     (function () {
-      /* 인기 게시글 선정 기준 추천 수: 50개 */
       const HOT_LIKE_THRESHOLD = 50;
       const MAX_IMAGES_PER_POST = 3;
 
@@ -1670,14 +1762,10 @@
         "헌터 연금·세제 지원 안내: 현역 공략자 및 국가 지정 공방 소속 생산계 각성자는 각성자 통합정보망에서 소득세 감면 증빙을 발급받을 수 있습니다."
       ];
 
-      /* =====================================================================
-         게시글 제목·본문을 분석해 자연스러운 뉴스 속보 자막을 생성하는 로직
-      ===================================================================== */
       function extractNaturalTopic(post) {
         const title = String(post.title || "").replace(/\s+/g, " ").trim();
         const content = String(post.content || "").replace(/\s+/g, " ").trim();
 
-        // 본문 첫 문장 추출 (마침표/느낌표/물음표 기준)
         const sentences = content
           .split(/[.!?。\n]+/)
           .map(function (s) { return s.trim(); })
@@ -1685,7 +1773,6 @@
 
         let snippet = sentences.length > 0 ? sentences[0] : title;
 
-        // 구어체/커뮤니티 어미 정리해 뉴스 보도문 명사구처럼 다듬기
         snippet = snippet
           .replace(/^(아니|근데|진짜|방금|오늘|어제|지금|솔직히|혹시|다들|님들)\s+/g, "")
           .replace(/(하더라|한다더라|했더라|하네|했네|함|임|음|됨|같음|인듯|인가요|인가|일까요|할까요|했어요|했습니다|합니다|입니다|이다|였다|더라|거든요|잖아요|네요|군요|ㅠㅠ|ㅋㅋ+|ㅎㅎ+)+$/g, "")
@@ -1722,35 +1809,30 @@
         if (post.isNotice) {
           return `각성관리부 긴급 공지 발령 — ${topic} 관련 공식 지침이 하달되었습니다.`;
         }
-
         if (isHotPost(post)) {
           return `헌터넷 실시간 이슈 — '${topic}' 제보에 각성자 여론 급집중, 관련 동향 모니터링 중.`;
         }
-
+        if (post.category === "질문") {
+          return `헌터넷 질문 접수 — ${locPrefix}${gradePrefix}'${topic}' 관련 현장 경험자 및 정보 제보 요청 중.`;
+        }
         if (/브레이크|붕괴|폭주|레드게이트|전조|균열|경보|대피/.test(combined)) {
           return `게이트 관제청 긴급 전파 — ${locPrefix}${gradePrefix}${topic} 관련 마나 파장 급변 관측, 통제선 외곽 대피 권고.`;
         }
-
         if (/부상|병원|역류|중독|저주|응급|사망|순직|치료|의료원/.test(combined)) {
           return `국립 마나 의료원 비상 상황실 — ${locPrefix}${topic} 관련 마나 손상 및 응급 이송 정황 접수.`;
         }
-
         if (/온결|성장|시리우스|청하|백여울|길드|랭커|스카우트|공대|길마/.test(combined)) {
           return `헌터 저널 현장 브리핑 — ${gradePrefix}${topic} 관련 주요 길드 및 고등급 각성자 행보에 이목 집중.`;
         }
-
         if (/경찰|이능보안|707|군|암시장|미등록|다크|체포|단속|불법|범죄/.test(combined)) {
           return `경찰청 이능보안과 합동 전파 — ${locPrefix}${topic} 관련 도심 내 불법 이능 행위 및 치안 동향 추적 중.`;
         }
-
         if (post.category === "게이트/던전" || /게이트|던전|보스|몬스터|토벌|공략|마수/.test(combined)) {
           return `게이트 관제청 상황실 — ${locPrefix}${gradePrefix}${topic} 관련 던전 출현 및 공략 작전 경과 모니터링 중.`;
         }
-
         if (post.category === "아티팩트" || /아티팩트|마정석|포션|장비|무기|방어구|제련|공방|경매/.test(combined)) {
           return `공인 공방·거래소 브리핑 — ${topic} 관련 아티팩트 감정 및 마정석 거래 시세 변동 주시.`;
         }
-
         if (post.category === "정보/위키" || /위키|아웨이크|AWAKE|등록증|검사원|각성|재각성/.test(combined)) {
           return `AWAKE 통합정보망·헌터위키 — ${topic} 관련 현장 기록 및 각성자 데이터베이스 갱신 진행 중.`;
         }
@@ -1788,10 +1870,72 @@
       let activePostId = null;
       let activeReplyTargetId = null;
       let pendingImages = [];
+      let pendingDeepLinkPostId = null;
 
       const listView = document.getElementById("listView");
       const detailView = document.getElementById("detailView");
       const writeView = document.getElementById("writeView");
+      const lightboxEl = document.getElementById("imageLightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const adminModal = document.getElementById("adminModal");
+
+      function buildHashForState(viewName, postId, catName) {
+        if (viewName === "detail" && postId) {
+          return "#post=" + encodeURIComponent(postId);
+        }
+        if (viewName === "write") {
+          return "#write";
+        }
+        if (catName && catName !== "전체") {
+          return "#cat=" + encodeURIComponent(catName);
+        }
+        return "";
+      }
+
+      function syncBrowserHistory(viewName, options) {
+        const opts = options || {};
+        if (opts.fromPopState) return;
+        if (!window.history || typeof window.history.pushState !== "function") return;
+
+        const stateObj = {
+          view: viewName,
+          postId: viewName === "detail" ? activePostId : null,
+          category: currentCategory
+        };
+        const targetHash = buildHashForState(viewName, activePostId, currentCategory);
+        const currentHash = window.location.hash || "";
+
+        if (opts.replace || currentHash === targetHash) {
+          try {
+            window.history.replaceState(stateObj, "", targetHash || window.location.pathname + window.location.search);
+          } catch (_) {}
+        } else {
+          try {
+            window.history.pushState(stateObj, "", targetHash || window.location.pathname + window.location.search);
+          } catch (_) {}
+        }
+      }
+
+      function closeLightbox(skipHistoryBack) {
+        if (lightboxEl.classList.contains("hidden")) return;
+        lightboxEl.classList.add("hidden");
+        lightboxImg.src = "";
+        if (!skipHistoryBack && window.history && window.history.state && window.history.state.overlay === "lightbox") {
+          try {
+            window.history.back();
+          } catch (_) {}
+        }
+      }
+
+      function closeAdminModal(skipHistoryBack) {
+        if (adminModal.classList.contains("hidden")) return;
+        adminModal.classList.add("hidden");
+        if (!skipHistoryBack && window.history && window.history.state && window.history.state.overlay === "adminModal") {
+          try {
+            window.history.back();
+          } catch (_) {}
+        }
+      }
 
       function saveLocalPosts() {
         try {
@@ -1851,7 +1995,8 @@
         return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       }
 
-      function showView(viewName) {
+      function showView(viewName, options) {
+        const opts = options || {};
         listView.classList.add("hidden");
         detailView.classList.add("hidden");
         writeView.classList.add("hidden");
@@ -1867,6 +2012,8 @@
           writeView.classList.remove("hidden");
           updateWriteFormAdminUI();
         }
+
+        syncBrowserHistory(viewName, opts);
         updateSystemTicker();
         try {
           window.scrollTo(0, 0);
@@ -1905,11 +2052,13 @@
           const commentCount = post.comments ? post.comments.length : 0;
           const commentBadge = commentCount > 0 ? `<span class="comment-count">${commentCount}</span>` : "";
           const imgBadge = Array.isArray(post.images) && post.images.length > 0 ? '<span class="img-badge">IMG</span>' : "";
+          const qnaPrefix = post.category === "질문" ? '<span class="qna-tag">질문</span>' : "";
 
           li.innerHTML = `
             <div class="hot-item-left">
               <span class="hot-rank-num">${index + 1}</span>
               <span class="hot-item-cat">[${escapeHtml(post.category)}]</span>
+              ${qnaPrefix}
               <a class="hot-item-link">${escapeHtml(post.title)}</a>
               ${imgBadge}
               ${commentBadge}
@@ -1961,10 +2110,13 @@
         const combined = [...notices, ...normalPosts];
 
         if (combined.length === 0) {
-          emptyStateText.textContent =
-            currentCategory === "인기"
-              ? `추천 ${HOT_LIKE_THRESHOLD}개 이상을 달성한 인기 게시글이 아직 없습니다.`
-              : "아직 등록된 게시글이 없습니다. 첫 번째 글을 작성해 보세요.";
+          if (currentCategory === "인기") {
+            emptyStateText.textContent = `추천 ${HOT_LIKE_THRESHOLD}개 이상을 달성한 인기 게시글이 아직 없습니다.`;
+          } else if (currentCategory === "질문") {
+            emptyStateText.textContent = "아직 등록된 질문이 없습니다. 첫 질문을 남겨 보세요.";
+          } else {
+            emptyStateText.textContent = "아직 등록된 게시글이 없습니다. 첫 번째 글을 작성해 보세요.";
+          }
           emptyState.classList.remove("hidden");
           return;
         }
@@ -1978,6 +2130,7 @@
             ? '<span class="notice-tag">공지</span>'
             : normalPosts.length - (idx - notices.length);
 
+          const qnaTag = !post.isNotice && post.category === "질문" ? '<span class="qna-tag">질문</span>' : "";
           const hasImages = Array.isArray(post.images) && post.images.length > 0;
           const imgBadge = hasImages ? '<span class="img-badge">IMG</span>' : "";
           const commentCount = post.comments ? post.comments.length : 0;
@@ -1989,6 +2142,7 @@
             <td class="col-cat">${post.isNotice ? "공지" : escapeHtml(post.category)}</td>
             <td class="col-title">
               <div class="title-wrap">
+                ${qnaTag}
                 <a class="post-link" data-id="${post.id}">${escapeHtml(post.title)}</a>
                 ${imgBadge}
                 ${commentBadge}
@@ -2013,8 +2167,9 @@
         if (post.isNotice) {
           catEl.innerHTML = '<span class="notice-tag">공지</span> <span>운영 공지사항</span>';
         } else {
+          const qnaHtml = post.category === "질문" ? ' <span class="qna-tag">질문</span>' : "";
           const hotHtml = isHotPost(post) ? ' <span class="hot-badge">HOT</span>' : "";
-          catEl.innerHTML = `<span>[${escapeHtml(post.category)}]</span>${hotHtml}`;
+          catEl.innerHTML = `<span>[${escapeHtml(post.category)}]</span>${qnaHtml}${hotHtml}`;
         }
       }
 
@@ -2026,21 +2181,92 @@
         document.getElementById("detailLikesBtn").textContent = post.likes;
         document.getElementById("detailDislikesBtn").textContent = dislikesCount;
         renderDetailCategoryHeader(post);
+
+        const panel = document.getElementById("adminControlPanel");
+        if (panel) {
+          if (isAdmin) {
+            panel.classList.remove("hidden");
+            document.getElementById("adminViewsInput").value = post.views;
+            document.getElementById("adminLikesInput").value = post.likes;
+            document.getElementById("adminDislikesInput").value = dislikesCount;
+
+            const moveSelect = document.getElementById("adminMoveCatSelect");
+            if (moveSelect && post.category && Array.from(moveSelect.options).some(function (o) { return o.value === post.category; })) {
+              moveSelect.value = post.category;
+            }
+          } else {
+            panel.classList.add("hidden");
+          }
+        }
       }
 
-      function openPostDetail(postId) {
-        const post = posts.find(function (p) { return p.id === postId; });
+      document.getElementById("applyAdminStatsBtn").addEventListener("click", function () {
+        if (!isAdmin || !activePostId) return;
+        const post = posts.find(function (p) { return p.id === activePostId; });
         if (!post) return;
+
+        const nextViews = Math.max(0, parseInt(document.getElementById("adminViewsInput").value, 10) || 0);
+        const nextLikes = Math.max(0, parseInt(document.getElementById("adminLikesInput").value, 10) || 0);
+        const nextDislikes = Math.max(0, parseInt(document.getElementById("adminDislikesInput").value, 10) || 0);
+
+        post.views = nextViews;
+        post.likes = nextLikes;
+        post.dislikes = nextDislikes;
+
+        if (window.HunetCloud && window.HunetCloud.enabled && window.HunetCloud.setPostStats) {
+          window.HunetCloud.setPostStats(post.id, {
+            views: nextViews,
+            likes: nextLikes,
+            dislikes: nextDislikes
+          });
+        } else {
+          saveLocalPosts();
+        }
+
+        syncDetailMetaOnly(post);
+        updateSystemTicker();
+        showToast("조회수·추천수·비추수가 반영되었습니다.");
+      });
+
+      document.getElementById("applyAdminMoveBtn").addEventListener("click", function () {
+        if (!isAdmin || !activePostId) return;
+        const post = posts.find(function (p) { return p.id === activePostId; });
+        if (!post) return;
+
+        const targetCat = document.getElementById("adminMoveCatSelect").value;
+        post.category = targetCat;
+        if (targetCat !== "공지") {
+          post.isNotice = false;
+        }
+
+        if (window.HunetCloud && window.HunetCloud.enabled && window.HunetCloud.updatePostCategory) {
+          window.HunetCloud.updatePostCategory(post.id, targetCat, post.isNotice);
+        } else {
+          saveLocalPosts();
+        }
+
+        renderDetailCategoryHeader(post);
+        updateSystemTicker();
+        showToast(`'${targetCat}' 탭으로 게시글을 이동했습니다.`);
+      });
+
+      function openPostDetail(postId, options) {
+        const opts = options || {};
+        const post = posts.find(function (p) { return p.id === postId; });
+        if (!post) return false;
 
         activePostId = postId;
         activeReplyTargetId = null;
-        post.views = Number(post.views || 0) + 1;
-        post.dislikes = Number(post.dislikes || 0);
 
-        if (window.HunetCloud && window.HunetCloud.enabled) {
-          window.HunetCloud.incrementField(postId, "views");
-        } else {
-          saveLocalPosts();
+        if (!opts.skipViewIncrement) {
+          post.views = Number(post.views || 0) + 1;
+          post.dislikes = Number(post.dislikes || 0);
+
+          if (window.HunetCloud && window.HunetCloud.enabled) {
+            window.HunetCloud.incrementField(postId, "views");
+          } else {
+            saveLocalPosts();
+          }
         }
 
         renderDetailCategoryHeader(post);
@@ -2080,25 +2306,28 @@
         document.getElementById("commentAsAuthorCheck").checked = isAuthorOfPost;
 
         renderComments(post);
-        showView("detail");
+        showView("detail", opts);
+        return true;
       }
-
-      const lightboxEl = document.getElementById("imageLightbox");
-      const lightboxImg = document.getElementById("lightboxImg");
 
       function openLightbox(src) {
         lightboxImg.src = src;
         lightboxEl.classList.remove("hidden");
+        if (window.history && typeof window.history.pushState === "function") {
+          try {
+            window.history.pushState(
+              { view: "detail", postId: activePostId, category: currentCategory, overlay: "lightbox" },
+              "",
+              window.location.hash || ""
+            );
+          } catch (_) {}
+        }
       }
 
       lightboxEl.addEventListener("click", function () {
-        lightboxEl.classList.add("hidden");
-        lightboxImg.src = "";
+        closeLightbox(false);
       });
 
-      /* =====================================================================
-         댓글 및 대댓글(댓글의 댓글) 계층형 렌더링
-      ===================================================================== */
       function buildOrderedComments(comments) {
         const list = Array.isArray(comments) ? comments : [];
         const idSet = new Set(list.map(function (c) { return c.id; }));
@@ -2153,7 +2382,7 @@
 
           const arrowHtml = isReply ? '<span class="reply-arrow">↳</span>' : "";
           const authorBadgeHtml = c.isPostAuthor ? '<span class="author-badge">작성자</span>' : "";
-          const canDeleteComment = c.authorToken === sessionToken || isAdmin;
+          const canDeleteComment = (c.authorToken && c.authorToken === sessionToken) || isAdmin;
 
           item.innerHTML = `
             <div class="comment-top">
@@ -2171,13 +2400,11 @@
             <div class="comment-text">${escapeHtml(c.content)}</div>
           `;
 
-          /* 대댓글(답글) 열기/닫기 버튼 */
           item.querySelector(".comment-reply-btn").addEventListener("click", function () {
             activeReplyTargetId = activeReplyTargetId === c.id ? null : c.id;
             renderComments(post);
           });
 
-          /* 댓글 및 하위 대댓글 삭제 */
           if (canDeleteComment) {
             item.querySelector(".comment-del-btn").addEventListener("click", function () {
               const nextComments = (post.comments || []).filter(function (it) {
@@ -2195,7 +2422,6 @@
             });
           }
 
-          /* 대댓글 입력창이 현재 댓글에 열려 있는 경우 렌더링 */
           if (activeReplyTargetId === c.id) {
             const replyBox = document.createElement("div");
             replyBox.className = "inline-reply-box";
@@ -2288,7 +2514,6 @@
         }
       });
 
-      /* 추천: 원하는 만큼 무제한 클릭 가능 */
       document.getElementById("likePostBtn").addEventListener("click", function () {
         if (!activePostId) return;
         const post = posts.find(function (p) { return p.id === activePostId; });
@@ -2312,7 +2537,6 @@
         }
       });
 
-      /* 비추: 원하는 만큼 무제한 클릭 가능 */
       document.getElementById("dislikePostBtn").addEventListener("click", function () {
         if (!activePostId) return;
         const post = posts.find(function (p) { return p.id === activePostId; });
@@ -2339,7 +2563,7 @@
         } else {
           posts = posts.filter(function (p) { return p.id !== targetId; });
           saveLocalPosts();
-          showView("list");
+          showView("list", { replace: true });
         }
       });
 
@@ -2488,7 +2712,7 @@
 
         if (window.HunetCloud && window.HunetCloud.enabled) {
           window.HunetCloud.createPost(payload, function (docId) {
-            showView("list");
+            showView("list", { replace: true });
             setTimeout(function () { openPostDetail(docId); }, 150);
           });
         } else {
@@ -2498,12 +2722,11 @@
           );
           posts.unshift(localPost);
           saveLocalPosts();
-          openPostDetail(localPost.id);
+          openPostDetail(localPost.id, { replace: true });
         }
       });
 
       const adminToggleBtn = document.getElementById("adminToggleBtn");
-      const adminModal = document.getElementById("adminModal");
       const adminModalTitle = document.getElementById("adminModalTitle");
       const adminModalDesc = document.getElementById("adminModalDesc");
       const adminPinInput = document.getElementById("adminPinInput");
@@ -2517,6 +2740,20 @@
           adminToggleBtn.textContent = "관리자 인증";
         }
         updateWriteFormAdminUI();
+
+        if (!detailView.classList.contains("hidden") && activePostId) {
+          const curPost = posts.find(function (p) { return p.id === activePostId; });
+          if (curPost) {
+            syncDetailMetaOnly(curPost);
+            renderComments(curPost);
+            const delBtn = document.getElementById("deletePostBtn");
+            if (curPost.authorToken === sessionToken || isAdmin) {
+              delBtn.classList.remove("hidden");
+            } else {
+              delBtn.classList.add("hidden");
+            }
+          }
+        }
       }
 
       adminToggleBtn.addEventListener("click", function () {
@@ -2525,21 +2762,32 @@
           removeSession(STORAGE_KEYS.ADMIN_AUTH);
           updateAdminButtonState();
           showToast("관리자 인증이 해제되었습니다.");
-          if (!detailView.classList.contains("hidden") && activePostId) {
-            openPostDetail(activePostId);
-          }
           return;
         }
 
         adminPinInput.value = "";
         adminModalTitle.textContent = "관리자 인증";
-        adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성 권한이 활성화됩니다.";
+        adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성 및 관리 권한이 활성화됩니다.";
         adminModal.classList.remove("hidden");
+
+        if (window.history && typeof window.history.pushState === "function") {
+          try {
+            const currentView = !detailView.classList.contains("hidden")
+              ? "detail"
+              : (!writeView.classList.contains("hidden") ? "write" : "list");
+            window.history.pushState(
+              { view: currentView, postId: activePostId, category: currentCategory, overlay: "adminModal" },
+              "",
+              window.location.hash || ""
+            );
+          } catch (_) {}
+        }
+
         adminPinInput.focus();
       });
 
       document.getElementById("adminModalCancel").addEventListener("click", function () {
-        adminModal.classList.add("hidden");
+        closeAdminModal(false);
       });
 
       document.getElementById("adminModalConfirm").addEventListener("click", function () {
@@ -2549,7 +2797,7 @@
         if (entered === savedPin) {
           isAdmin = true;
           writeSession(STORAGE_KEYS.ADMIN_AUTH, "true");
-          adminModal.classList.add("hidden");
+          closeAdminModal(false);
           updateAdminButtonState();
           showToast("관리자 인증 완료");
         } else {
@@ -2566,12 +2814,16 @@
         }
       });
 
-      function selectCategoryTab(catName) {
+      function applyCategoryTabUI(catName) {
         currentCategory = catName;
         document.querySelectorAll(".tab-btn").forEach(function (b) {
           b.classList.toggle("active", b.dataset.cat === catName);
         });
-        showView("list");
+      }
+
+      function selectCategoryTab(catName, options) {
+        applyCategoryTabUI(catName);
+        showView("list", options);
       }
 
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
@@ -2594,16 +2846,83 @@
       ["openWriteBtn", "emptyWriteBtn", "footerWriteBtn", "detailWriteBtn"].forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
           resetPendingPhotos();
+          const writeCatSelect = document.getElementById("writeCat");
+          if (currentCategory === "질문") {
+            writeCatSelect.value = "질문";
+          } else if (!["전체", "인기"].includes(currentCategory)) {
+            writeCatSelect.value = currentCategory;
+          }
           showView("write");
         });
       });
 
+      function goBackToBoardList() {
+        const st = window.history && window.history.state;
+        if (st && (st.view === "detail" || st.view === "write") && window.history.length > 1) {
+          try {
+            window.history.back();
+            return;
+          } catch (_) {}
+        }
+        showView("list", { replace: true });
+      }
+
       document.getElementById("cancelWriteBtn").addEventListener("click", function () {
         resetPendingPhotos();
-        showView("list");
+        goBackToBoardList();
       });
+
       document.getElementById("backToListBtn").addEventListener("click", function () {
-        showView("list");
+        goBackToBoardList();
+      });
+
+      window.addEventListener("popstate", function (event) {
+        const state = event.state;
+
+        if (!lightboxEl.classList.contains("hidden")) {
+          closeLightbox(true);
+          return;
+        }
+        if (!adminModal.classList.contains("hidden")) {
+          closeAdminModal(true);
+          return;
+        }
+
+        if (state && state.view) {
+          if (state.category) {
+            applyCategoryTabUI(state.category);
+          }
+          if (state.view === "detail" && state.postId) {
+            const found = openPostDetail(state.postId, { fromPopState: true, skipViewIncrement: true });
+            if (!found) {
+              showView("list", { fromPopState: true });
+            }
+            return;
+          }
+          if (state.view === "write") {
+            resetPendingPhotos();
+            showView("write", { fromPopState: true });
+            return;
+          }
+          showView("list", { fromPopState: true });
+          return;
+        }
+
+        const hash = window.location.hash || "";
+        if (hash.startsWith("#post=")) {
+          const postId = decodeURIComponent(hash.slice(6));
+          if (!openPostDetail(postId, { fromPopState: true, skipViewIncrement: true })) {
+            showView("list", { fromPopState: true });
+          }
+        } else if (hash === "#write") {
+          resetPendingPhotos();
+          showView("write", { fromPopState: true });
+        } else if (hash.startsWith("#cat=")) {
+          const catName = decodeURIComponent(hash.slice(5));
+          selectCategoryTab(catName, { fromPopState: true });
+        } else {
+          showView("list", { fromPopState: true });
+        }
       });
 
       document.getElementById("searchBtn").addEventListener("click", function () {
@@ -2635,6 +2954,16 @@
         applyCloudPosts: function (cloudPosts) {
           posts = cloudPosts;
           saveLocalPosts();
+
+          if (pendingDeepLinkPostId) {
+            const targetId = pendingDeepLinkPostId;
+            pendingDeepLinkPostId = null;
+            if (openPostDetail(targetId, { replace: true })) {
+              updateSystemTicker();
+              return;
+            }
+          }
+
           if (!listView.classList.contains("hidden")) {
             renderBoardList();
           }
@@ -2648,19 +2977,34 @@
             } else {
               activePostId = null;
               activeReplyTargetId = null;
-              showView("list");
+              showView("list", { replace: true });
             }
           }
           updateSystemTicker();
         },
         notifyListAfterCloudAction: function () {
-          showView("list");
+          showView("list", { replace: true });
         }
       };
 
       updateSystemTicker();
       updateAdminButtonState();
-      renderBoardList();
+
+      const initialHash = window.location.hash || "";
+      if (initialHash.startsWith("#post=")) {
+        const initPostId = decodeURIComponent(initialHash.slice(6));
+        renderBoardList();
+        if (!openPostDetail(initPostId, { replace: true })) {
+          pendingDeepLinkPostId = initPostId;
+          syncBrowserHistory("list", { replace: true });
+        }
+      } else if (initialHash.startsWith("#cat=")) {
+        const initCat = decodeURIComponent(initialHash.slice(5));
+        selectCategoryTab(initCat, { replace: true });
+      } else {
+        renderBoardList();
+        syncBrowserHistory("list", { replace: true });
+      }
     })();
   </script>
 
@@ -2670,7 +3014,7 @@
   <script>
     (function () {
       const firebaseConfig = {
-apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
+  apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
   authDomain: "hunet-7212f.firebaseapp.com",
   databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
   projectId: "hunet-7212f",
@@ -2727,6 +3071,23 @@ apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
           incrementField: function (postId, field) {
             colRef.doc(postId).update({
               [field]: firebase.firestore.FieldValue.increment(1)
+            }).catch(function (err) {
+              console.error(err);
+            });
+          },
+          setPostStats: function (postId, statsObj) {
+            colRef.doc(postId).update({
+              views: Number(statsObj.views || 0),
+              likes: Number(statsObj.likes || 0),
+              dislikes: Number(statsObj.dislikes || 0)
+            }).catch(function (err) {
+              console.error(err);
+            });
+          },
+          updatePostCategory: function (postId, targetCat, isNoticeFlag) {
+            colRef.doc(postId).update({
+              category: targetCat,
+              isNotice: Boolean(isNoticeFlag)
             }).catch(function (err) {
               console.error(err);
             });

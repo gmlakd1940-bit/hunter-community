@@ -2,7 +2,7 @@ const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "hunet-7212f";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const COLLECTION = "hunet_posts";
 const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}`;
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 const POSTS_PER_RUN = 3;
 
 const ALLOWED_CATEGORIES = ["질문", "잡담", "게이트/던전", "길드/랭커", "아티팩트", "정보/위키"];

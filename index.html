@@ -18,7 +18,7 @@
       --text-muted: #888888;
       --border-light: #e4e4e7;
       --border-dark: #27272a;
-      --accent: #facc15;       /* 개나리색 포인트 */
+      --accent: #facc15;
       --accent-hover: #eab308;
       --accent-text: #111111;
     }
@@ -62,7 +62,6 @@
       touch-action: manipulation;
     }
 
-    /* 상단 일일 자동 변경 & 실시간 속보 [SYSTEM] 공지 티커 */
     .system-ticker {
       background-color: #111111;
       color: #ffffff;
@@ -107,7 +106,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       line-height: 1.45;
-      transition: opacity 0.2s ease;
     }
 
     .system-breaking-tag {
@@ -124,7 +122,6 @@
       white-space: nowrap;
     }
 
-    /* 헤더 */
     .site-header {
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-light);
@@ -260,7 +257,6 @@
       font-weight: 700;
     }
 
-    /* 메인 컨테이너 */
     .container {
       max-width: 980px;
       width: 100%;
@@ -269,7 +265,6 @@
       border: 1px solid var(--border-light);
     }
 
-    /* 카테고리 탭 바 */
     .category-bar {
       display: flex;
       align-items: center;
@@ -353,7 +348,6 @@
       cursor: not-allowed;
     }
 
-    /* 더쿠 스타일 고밀도 게시판 테이블 */
     .board-table {
       width: 100%;
       border-collapse: collapse;
@@ -455,7 +449,6 @@
       flex-shrink: 0;
     }
 
-    /* 빈 게시판 안내 */
     .empty-state {
       padding: 68px 20px;
       text-align: center;
@@ -467,7 +460,6 @@
       font-size: 13px;
     }
 
-    /* 하단 검색 및 액션 바 */
     .board-footer {
       padding: 12px 14px;
       display: flex;
@@ -548,7 +540,6 @@
       border-color: #111111;
     }
 
-    /* 게시글 상세 보기 */
     .post-view {
       padding: 18px 20px;
     }
@@ -643,7 +634,6 @@
       font-weight: 800;
     }
 
-    /* 댓글 영역 */
     .comments-section {
       padding-top: 16px;
     }
@@ -776,7 +766,6 @@
       padding: 4px 0;
     }
 
-    /* 글쓰기 폼 */
     .write-view {
       padding: 18px 20px;
     }
@@ -860,7 +849,6 @@
       gap: 8px;
     }
 
-    /* 관리자 PIN 모달 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -911,6 +899,23 @@
       display: flex;
       justify-content: flex-end;
       gap: 6px;
+    }
+
+    .toast-notice {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background-color: #111111;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 2px;
+      z-index: 2000;
+      max-width: calc(100% - 32px);
+      text-align: center;
     }
 
     .hidden {
@@ -995,7 +1000,6 @@
 </head>
 <body>
 
-  <!-- 매일 자동 변경 & 실시간 게시글 연동 속보 [SYSTEM] 공지 바 -->
   <div class="system-ticker">
     <div class="system-ticker-inner">
       <div class="system-left">
@@ -1006,7 +1010,6 @@
     </div>
   </div>
 
-  <!-- 사이트 헤더 -->
   <header class="site-header">
     <div class="header-inner">
       <div class="brand" id="brandHome">
@@ -1025,15 +1028,13 @@
         </span>
       </div>
       <div class="header-right">
-        <span class="sync-status" id="syncStatusText">준비 중...</span>
+        <span class="sync-status" id="syncStatusText">로컬 모드</span>
         <button type="button" class="admin-btn" id="adminToggleBtn">관리자 인증</button>
       </div>
     </div>
   </header>
 
-  <!-- 메인 게시판 컨테이너 -->
   <main class="container">
-    <!-- 상단 카테고리 탭 & 글쓰기 -->
     <div class="category-bar">
       <div class="tabs" id="categoryTabs">
         <button type="button" class="tab-btn active" data-cat="전체">전체</button>
@@ -1046,7 +1047,6 @@
       <button type="button" class="write-btn" id="openWriteBtn">글쓰기</button>
     </div>
 
-    <!-- 1. 목록 뷰 -->
     <section id="listView">
       <table class="board-table">
         <thead>
@@ -1083,7 +1083,6 @@
       </div>
     </section>
 
-    <!-- 2. 게시글 상세 뷰 -->
     <section id="detailView" class="post-view hidden">
       <div class="post-view-header">
         <div class="post-view-cat" id="detailCat"></div>
@@ -1110,7 +1109,6 @@
         </button>
       </div>
 
-      <!-- 댓글 영역 -->
       <div class="comments-section">
         <div class="comments-header">
           댓글 <span class="comment-count" id="detailCommentCount">0</span>
@@ -1135,7 +1133,6 @@
       </div>
     </section>
 
-    <!-- 3. 글쓰기 뷰 -->
     <section id="writeView" class="write-view hidden">
       <h2 class="write-view-title">새 게시글 작성 (완전 익명 · 무명)</h2>
       <form id="writeForm">
@@ -1168,7 +1165,6 @@
     </section>
   </main>
 
-  <!-- 관리자 PIN 인증 모달 -->
   <div class="modal-backdrop hidden" id="adminModal">
     <div class="modal-box">
       <div class="modal-title">
@@ -1184,69 +1180,16 @@
     </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+  <div class="toast-notice hidden" id="toastNotice"></div>
 
+  <!-- 1단계: 게시판 코어 스크립트 (외부 CDN과 무관하게 항상 즉시 실행) -->
   <script>
     (function () {
-      /* =====================================================================
-         0. Firebase 설정 (본인 프로젝트의 firebaseConfig 값으로 교체하세요)
-      ===================================================================== */
-      const firebaseConfig = {
-  apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
-  authDomain: "hunet-7212f.firebaseapp.com",
-  databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
-  projectId: "hunet-7212f",
-  storageBucket: "hunet-7212f.firebasestorage.app",
-  messagingSenderId: "30170093493",
-  appId: "1:30170093493:web:b4dc4a67456be9f4a5ebfc",
-  measurementId: "G-RKP12HCBNZ"
-};
-
-      const COLLECTION_NAME = "hunet_posts";
-
-      function isFirebaseConfigured(cfg) {
-        return (
-          cfg &&
-          typeof cfg.apiKey === "string" &&
-          cfg.apiKey.trim() !== "" &&
-          !cfg.apiKey.startsWith("YOUR_") &&
-          cfg.projectId &&
-          !cfg.projectId.startsWith("YOUR_")
-        );
-      }
-
-      let db = null;
-      let postsColRef = null;
-      const syncStatusEl = document.getElementById("syncStatusText");
-
-      if (isFirebaseConfigured(FIREBASE_CONFIG) && typeof window.firebase !== "undefined") {
-        try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(FIREBASE_CONFIG);
-          }
-          db = firebase.firestore();
-          postsColRef = db.collection(COLLECTION_NAME);
-          syncStatusEl.textContent = "Firestore 동기화 중";
-        } catch (err) {
-          console.error("Firebase 초기화 오류:", err);
-          db = null;
-          syncStatusEl.textContent = "로컬 모드";
-        }
-      } else {
-        syncStatusEl.textContent = isFirebaseConfigured(FIREBASE_CONFIG)
-          ? "로컬 모드 (오프라인)"
-          : "로컬 모드 (Config 미입력)";
-      }
-
-      /* =====================================================================
-         1. 안전한 스토리지 헬퍼 (모바일 앱/웹뷰 폴백 지원)
-      ===================================================================== */
       const memoryFallback = {};
 
       function readStorage(key) {
         try {
-          const val = localStorage.getItem(key);
+          const val = window.localStorage.getItem(key);
           return val !== null ? val : (memoryFallback[key] !== undefined ? memoryFallback[key] : null);
         } catch (_) {
           return memoryFallback[key] !== undefined ? memoryFallback[key] : null;
@@ -1256,13 +1199,13 @@
       function writeStorage(key, value) {
         memoryFallback[key] = value;
         try {
-          localStorage.setItem(key, value);
+          window.localStorage.setItem(key, value);
         } catch (_) {}
       }
 
       function readSession(key) {
         try {
-          return sessionStorage.getItem(key);
+          return window.sessionStorage.getItem(key);
         } catch (_) {
           return memoryFallback["ss_" + key] !== undefined ? memoryFallback["ss_" + key] : null;
         }
@@ -1271,20 +1214,37 @@
       function writeSession(key, value) {
         memoryFallback["ss_" + key] = value;
         try {
-          sessionStorage.setItem(key, value);
+          window.sessionStorage.setItem(key, value);
         } catch (_) {}
       }
 
       function removeSession(key) {
         delete memoryFallback["ss_" + key];
         try {
-          sessionStorage.removeItem(key);
+          window.sessionStorage.removeItem(key);
         } catch (_) {}
       }
 
-      /* =====================================================================
-         2. 세계관 기반 일일 자동 변경 & 게시글 맞춤 속보 [SYSTEM] 공지 생성기
-      ===================================================================== */
+      function showToast(msg) {
+        const el = document.getElementById("toastNotice");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.add("hidden");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
       const SYSTEM_NOTICES = [
         "게이트 관제청 실시간 관측: 전국 주요 도심 대기 마나 농도 정상 범위 유지 중. 전조 현상 포착 시 즉시 대피 바랍니다.",
         "각성관리부 안내: 미등록 각성 행위 및 허가 구역 외 이능 발동 시 각성자 관리법에 의거 등록증 정지 및 형사 처벌 대상입니다.",
@@ -1308,111 +1268,43 @@
         return cleaned.slice(0, maxLen) + "…";
       }
 
-      // 게시글 제목·본문·카테고리를 분석해 속보 톤의 [SYSTEM] 브로드캐스트 문구 생성
       function buildBreakingSystemBroadcast(post) {
         const rawTitle = truncateHeadline(post.title, 24);
         const combinedText = `${post.title} ${post.content}`;
 
         if (post.isNotice) {
-          return {
-            isBreaking: true,
-            text: `각성관리부 긴급 공지 발령 — "${rawTitle}" 확인 요망.`
-          };
+          return `각성관리부 긴급 공지 발령 — "${rawTitle}" 확인 요망.`;
         }
-
-        // 키워드 기반 속보 템플릿 매칭
         if (/브레이크|붕괴|폭주|레드게이트|전조|균열/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `게이트 관제청 긴급 경보 — "${rawTitle}" 관련 공간 균열·마나 파장 이상 징후 포착. 인근 통제선 준수.`
-          };
+          return `게이트 관제청 긴급 경보 — "${rawTitle}" 관련 공간 균열·마나 파장 이상 징후 포착. 인근 통제선 준수.`;
         }
         if (/부상|병원|역류|중독|저주|응급|사망|순직/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `국립 마나 의료원(서울미래대 병원) 비상 대기 — "${rawTitle}" 관련 마나 손상·응급 이송 동향 접수.`
-          };
+          return `국립 마나 의료원(서울미래대 병원) 비상 대기 — "${rawTitle}" 관련 마나 손상·응급 이송 동향 접수.`;
         }
         if (/온결|성장|시리우스|청하|백여울|길드|S급|랭커|스카우트/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `헌터 저널·언론 모니터링 — "${rawTitle}" 관련 주요 길드 및 고등급 각성자 동향 제보 확산 중.`
-          };
+          return `헌터 저널·언론 모니터링 — "${rawTitle}" 관련 주요 길드 및 고등급 각성자 동향 제보 확산 중.`;
         }
         if (/경찰|이능보안|707|군|암시장|미등록|다크|체포|수갑|단속|불법/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `경찰청 이능보안과·합동상황실 전파 — "${rawTitle}" 관련 도심 이능 치안 동향 실시간 추적 중.`
-          };
+          return `경찰청 이능보안과·합동상황실 전파 — "${rawTitle}" 관련 도심 이능 치안 동향 실시간 추적 중.`;
         }
         if (post.category === "게이트/던전" || /게이트|던전|보스|몬스터|토벌|공략/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `게이트 관제청 현장 속보 — "${rawTitle}" 구역 던전 파장 변동 및 공략 작전 상황 접수.`
-          };
+          return `게이트 관제청 현장 속보 — "${rawTitle}" 구역 던전 파장 변동 및 공략 작전 상황 접수.`;
         }
         if (post.category === "아티팩트" || /아티팩트|마정석|포션|장비|무기|방어구|제련/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `공인 공방·거래소 동향 — "${rawTitle}" 관련 아티팩트·마정석 시세 및 마력 감정 주의보.`
-          };
+          return `공인 공방·거래소 동향 — "${rawTitle}" 관련 아티팩트·마정석 시세 및 마력 감정 주의보.`;
         }
         if (post.category === "정보/위키" || /위키|아웨이크|AWAKE|등록증|검사원|각성/.test(combinedText)) {
-          return {
-            isBreaking: true,
-            text: `헌터위키·AWAKE 통합정보망 갱신 — "${rawTitle}" 관련 현장 데이터 및 각성 정보 다수 등록.`
-          };
+          return `헌터위키·AWAKE 통합정보망 갱신 — "${rawTitle}" 관련 현장 데이터 및 각성 정보 다수 등록.`;
         }
 
-        // 일반 카테고리의 경우에도 속보 톤으로 자동 변환
         const generalTemplates = [
           `헌터넷 실시간 모니터링 — "${rawTitle}" 관련 현장 제보 및 각성자 여론 급상승 중.`,
           `게이트 관제청·언론 브리핑 — "${rawTitle}" 제보 접수. 관련 구역 및 길드 동향 예의주시 중.`,
           `각성자 커뮤니티 속보 전파 — "${rawTitle}" 관련 목격담 및 정보 공유가 이어지고 있습니다.`
         ];
-        const seed = (post.title || "").length % generalTemplates.length;
-        return {
-          isBreaking: true,
-          text: generalTemplates[seed]
-        };
+        return generalTemplates[(post.title || "").length % generalTemplates.length];
       }
 
-      function updateSystemTicker() {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        const adsYear = year - 2011;
-
-        document.getElementById("systemDateText").textContent = `A.D.S ${adsYear} (${year}.${month}.${day})`;
-
-        const noticeEl = document.getElementById("systemNoticeText");
-
-        // 1순위: 현재 상세 보기 중인 게시글이 있으면 그 글에 맞춘 속보 표시
-        // 2순위: 게시판에 등록된 글이 있으면 가장 최신 게시글에 맞춘 속보 자동 생성
-        let targetPost = null;
-        if (!detailView.classList.contains("hidden") && activePostId) {
-          targetPost = posts.find(function (p) { return p.id === activePostId; }) || null;
-        }
-        if (!targetPost && posts.length > 0) {
-          targetPost = posts[0];
-        }
-
-        if (targetPost) {
-          const breaking = buildBreakingSystemBroadcast(targetPost);
-          noticeEl.innerHTML = `<span class="system-breaking-tag">[속보]</span>${escapeHtml(breaking.text)}`;
-          return;
-        }
-
-        // 게시글이 아예 없는 초기 상태일 때는 날짜별 기본 [SYSTEM] 공지 출력
-        const dateSeed = year * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-        const noticeIndex = dateSeed % SYSTEM_NOTICES.length;
-        noticeEl.textContent = SYSTEM_NOTICES[noticeIndex];
-      }
-
-      /* =====================================================================
-         3. 상태 관리 (관리자 비밀번호 '0000' 기본 설정)
-      ===================================================================== */
       const STORAGE_KEYS = {
         POSTS: "hunet_posts_v1",
         SESSION_ID: "hunet_session_id_v1",
@@ -1446,6 +1338,10 @@
       let searchType = "all";
       let activePostId = null;
 
+      const listView = document.getElementById("listView");
+      const detailView = document.getElementById("detailView");
+      const writeView = document.getElementById("writeView");
+
       function saveLocalPosts() {
         writeStorage(STORAGE_KEYS.POSTS, JSON.stringify(posts));
       }
@@ -1454,8 +1350,38 @@
         writeStorage(STORAGE_KEYS.LIKED_POSTS, JSON.stringify(likedPosts));
       }
 
+      function updateSystemTicker() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const adsYear = year - 2011;
+
+        document.getElementById("systemDateText").textContent = `A.D.S ${adsYear} (${year}.${month}.${day})`;
+
+        const noticeEl = document.getElementById("systemNoticeText");
+        let targetPost = null;
+        if (!detailView.classList.contains("hidden") && activePostId) {
+          targetPost = posts.find(function (p) { return p.id === activePostId; }) || null;
+        }
+        if (!targetPost && posts.length > 0) {
+          targetPost = posts[0];
+        }
+
+        if (targetPost) {
+          const breakingText = buildBreakingSystemBroadcast(targetPost);
+          noticeEl.innerHTML = `<span class="system-breaking-tag">[속보]</span>${escapeHtml(breakingText)}`;
+          return;
+        }
+
+        const dateSeed = year * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+        const noticeIndex = dateSeed % SYSTEM_NOTICES.length;
+        noticeEl.textContent = SYSTEM_NOTICES[noticeIndex];
+      }
+
       function formatShortDate(isoStr) {
         const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "";
         const now = new Date();
         const isToday =
           d.getFullYear() === now.getFullYear() &&
@@ -1470,81 +1396,9 @@
 
       function formatFullDate(isoStr) {
         const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "";
         return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       }
-
-      /* =====================================================================
-         4. 실시간 Firestore 구독
-      ===================================================================== */
-      function subscribePosts() {
-        if (!db || !postsColRef) {
-          renderBoardList();
-          updateSystemTicker();
-          return;
-        }
-
-        postsColRef.onSnapshot(
-          function (snapshot) {
-            const list = [];
-            snapshot.forEach(function (docSnap) {
-              const data = docSnap.data();
-              list.push({
-                id: docSnap.id,
-                category: data.category || "잡담",
-                title: data.title || "",
-                content: data.content || "",
-                isNotice: Boolean(data.isNotice),
-                authorToken: data.authorToken || "",
-                createdAt: data.createdAt || new Date().toISOString(),
-                views: Number(data.views || 0),
-                likes: Number(data.likes || 0),
-                comments: Array.isArray(data.comments) ? data.comments : []
-              });
-            });
-
-            list.sort(function (a, b) {
-              return new Date(b.createdAt) - new Date(a.createdAt);
-            });
-            posts = list;
-            saveLocalPosts();
-            syncStatusEl.textContent = "실시간 연결됨";
-
-            if (!listView.classList.contains("hidden")) {
-              renderBoardList();
-            }
-            if (!detailView.classList.contains("hidden") && activePostId) {
-              const currentPost = posts.find(function (p) { return p.id === activePostId; });
-              if (currentPost) {
-                syncDetailMetaOnly(currentPost);
-                renderComments(currentPost);
-              } else {
-                activePostId = null;
-                showView("list");
-              }
-            }
-            updateSystemTicker();
-          },
-          function (err) {
-            console.error("Firestore 구독 오류:", err);
-            syncStatusEl.textContent = "동기화 오류 (로컬 표시)";
-            renderBoardList();
-            updateSystemTicker();
-          }
-        );
-      }
-
-      function syncDetailMetaOnly(post) {
-        document.getElementById("detailViews").textContent = post.views;
-        document.getElementById("detailLikesTop").textContent = post.likes;
-        document.getElementById("detailLikesBtn").textContent = post.likes;
-      }
-
-      /* =====================================================================
-         5. 뷰 전환 헬퍼
-      ===================================================================== */
-      const listView = document.getElementById("listView");
-      const detailView = document.getElementById("detailView");
-      const writeView = document.getElementById("writeView");
 
       function showView(viewName) {
         listView.classList.add("hidden");
@@ -1563,15 +1417,10 @@
         }
         updateSystemTicker();
         try {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } catch (_) {
           window.scrollTo(0, 0);
-        }
+        } catch (_) {}
       }
 
-      /* =====================================================================
-         6. 게시판 목록 렌더링
-      ===================================================================== */
       function renderBoardList() {
         const tbody = document.getElementById("boardTbody");
         const emptyState = document.getElementById("emptyState");
@@ -1636,24 +1485,21 @@
         });
       }
 
-      /* =====================================================================
-         7. 게시글 상세 & 댓글 ('작성자' 자동 판별 및 배지 표시)
-      ===================================================================== */
-      async function openPostDetail(postId) {
+      function syncDetailMetaOnly(post) {
+        document.getElementById("detailViews").textContent = post.views;
+        document.getElementById("detailLikesTop").textContent = post.likes;
+        document.getElementById("detailLikesBtn").textContent = post.likes;
+      }
+
+      function openPostDetail(postId) {
         const post = posts.find(function (p) { return p.id === postId; });
         if (!post) return;
 
         activePostId = postId;
         post.views += 1;
 
-        if (db && postsColRef) {
-          try {
-            await postsColRef.doc(postId).update({
-              views: firebase.firestore.FieldValue.increment(1)
-            });
-          } catch (err) {
-            console.error("조회수 업데이트 오류:", err);
-          }
+        if (window.HunetCloud && window.HunetCloud.enabled) {
+          window.HunetCloud.incrementField(postId, "views");
         } else {
           saveLocalPosts();
         }
@@ -1715,16 +1561,11 @@
           `;
 
           if (canDeleteComment) {
-            item.querySelector(".comment-del-btn").addEventListener("click", async function () {
+            item.querySelector(".comment-del-btn").addEventListener("click", function () {
               const nextComments = (post.comments || []).filter(function (it) { return it.id !== c.id; });
               post.comments = nextComments;
-              if (db && postsColRef) {
-                try {
-                  await postsColRef.doc(post.id).update({ comments: nextComments });
-                } catch (err) {
-                  console.error("댓글 삭제 오류:", err);
-                  alert("댓글 삭제 중 오류가 발생했습니다.");
-                }
+              if (window.HunetCloud && window.HunetCloud.enabled) {
+                window.HunetCloud.updateComments(post.id, nextComments);
               } else {
                 saveLocalPosts();
                 renderComments(post);
@@ -1736,14 +1577,13 @@
         });
       }
 
-      document.getElementById("commentForm").addEventListener("submit", async function (e) {
+      document.getElementById("commentForm").addEventListener("submit", function (e) {
         e.preventDefault();
         if (!activePostId) return;
         const post = posts.find(function (p) { return p.id === activePostId; });
         if (!post) return;
 
         const input = document.getElementById("commentInput");
-        const submitBtn = document.getElementById("commentSubmitBtn");
         const text = input.value.trim();
         if (!text) return;
 
@@ -1760,29 +1600,21 @@
         post.comments = nextComments;
         input.value = "";
 
-        if (db && postsColRef) {
-          submitBtn.disabled = true;
-          try {
-            await postsColRef.doc(post.id).update({ comments: nextComments });
-          } catch (err) {
-            console.error("댓글 등록 오류:", err);
-            alert("댓글 등록 중 오류가 발생했습니다.");
-          } finally {
-            submitBtn.disabled = false;
-          }
+        if (window.HunetCloud && window.HunetCloud.enabled) {
+          window.HunetCloud.updateComments(post.id, nextComments);
         } else {
           saveLocalPosts();
           renderComments(post);
         }
       });
 
-      document.getElementById("likePostBtn").addEventListener("click", async function () {
+      document.getElementById("likePostBtn").addEventListener("click", function () {
         if (!activePostId) return;
         const post = posts.find(function (p) { return p.id === activePostId; });
         if (!post) return;
 
         if (likedPosts.includes(post.id)) {
-          alert("이미 추천한 게시글입니다.");
+          showToast("이미 추천한 게시글입니다.");
           return;
         }
 
@@ -1790,35 +1622,21 @@
         likedPosts.push(post.id);
         saveLikedPosts();
 
-        if (db && postsColRef) {
-          try {
-            await postsColRef.doc(post.id).update({
-              likes: firebase.firestore.FieldValue.increment(1)
-            });
-          } catch (err) {
-            console.error("추천 업데이트 오류:", err);
-          }
+        if (window.HunetCloud && window.HunetCloud.enabled) {
+          window.HunetCloud.incrementField(post.id, "likes");
         } else {
           saveLocalPosts();
           syncDetailMetaOnly(post);
         }
       });
 
-      document.getElementById("deletePostBtn").addEventListener("click", async function () {
+      document.getElementById("deletePostBtn").addEventListener("click", function () {
         if (!activePostId) return;
-        if (!confirm("이 게시글을 삭제하시겠습니까?")) return;
-
         const targetId = activePostId;
         activePostId = null;
 
-        if (db && postsColRef) {
-          try {
-            await postsColRef.doc(targetId).delete();
-            showView("list");
-          } catch (err) {
-            console.error("게시글 삭제 오류:", err);
-            alert("게시글 삭제 중 오류가 발생했습니다.");
-          }
+        if (window.HunetCloud && window.HunetCloud.enabled) {
+          window.HunetCloud.deletePost(targetId);
         } else {
           posts = posts.filter(function (p) { return p.id !== targetId; });
           saveLocalPosts();
@@ -1826,9 +1644,6 @@
         }
       });
 
-      /* =====================================================================
-         8. 글쓰기 & 관리자 전용 공지 등록 (작성 즉시 속보 반영)
-      ===================================================================== */
       function updateWriteFormAdminUI() {
         const adminOptionBox = document.getElementById("adminNoticeOption");
         const isNoticeCheck = document.getElementById("isNoticeCheck");
@@ -1840,13 +1655,12 @@
         }
       }
 
-      document.getElementById("writeForm").addEventListener("submit", async function (e) {
+      document.getElementById("writeForm").addEventListener("submit", function (e) {
         e.preventDefault();
         const category = document.getElementById("writeCat").value;
         const title = document.getElementById("writeTitle").value.trim();
         const content = document.getElementById("writeContent").value.trim();
         const isNotice = isAdmin && document.getElementById("isNoticeCheck").checked;
-        const submitBtn = document.getElementById("submitWriteBtn");
 
         if (!title || !content) return;
 
@@ -1866,18 +1680,11 @@
         document.getElementById("writeContent").value = "";
         document.getElementById("isNoticeCheck").checked = false;
 
-        if (db && postsColRef) {
-          submitBtn.disabled = true;
-          try {
-            const docRef = await postsColRef.add(payload);
+        if (window.HunetCloud && window.HunetCloud.enabled) {
+          window.HunetCloud.createPost(payload, function (docId) {
             showView("list");
-            setTimeout(function () { openPostDetail(docRef.id); }, 150);
-          } catch (err) {
-            console.error("게시글 등록 오류:", err);
-            alert("게시글 등록에 실패했습니다. Firestore 설정과 규칙을 확인해 주세요.");
-          } finally {
-            submitBtn.disabled = false;
-          }
+            setTimeout(function () { openPostDetail(docId); }, 150);
+          });
         } else {
           const localPost = Object.assign(
             { id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) },
@@ -1889,9 +1696,6 @@
         }
       });
 
-      /* =====================================================================
-         9. 관리자 PIN 인증 (비밀번호 '0000')
-      ===================================================================== */
       const adminToggleBtn = document.getElementById("adminToggleBtn");
       const adminModal = document.getElementById("adminModal");
       const adminModalTitle = document.getElementById("adminModalTitle");
@@ -1911,13 +1715,12 @@
 
       adminToggleBtn.addEventListener("click", function () {
         if (isAdmin) {
-          if (confirm("관리자 인증을 해제하시겠습니까?")) {
-            isAdmin = false;
-            removeSession(STORAGE_KEYS.ADMIN_AUTH);
-            updateAdminButtonState();
-            if (!detailView.classList.contains("hidden") && activePostId) {
-              openPostDetail(activePostId);
-            }
+          isAdmin = false;
+          removeSession(STORAGE_KEYS.ADMIN_AUTH);
+          updateAdminButtonState();
+          showToast("관리자 인증이 해제되었습니다.");
+          if (!detailView.classList.contains("hidden") && activePostId) {
+            openPostDetail(activePostId);
           }
           return;
         }
@@ -1942,8 +1745,9 @@
           writeSession(STORAGE_KEYS.ADMIN_AUTH, "true");
           adminModal.classList.add("hidden");
           updateAdminButtonState();
+          showToast("관리자 인증 완료");
         } else {
-          alert("비밀번호가 일치하지 않습니다.");
+          showToast("비밀번호가 일치하지 않습니다.");
           adminPinInput.value = "";
           adminPinInput.focus();
         }
@@ -1956,9 +1760,6 @@
         }
       });
 
-      /* =====================================================================
-         10. 탭, 검색, 네비게이션 이벤트 연결
-      ===================================================================== */
       document.querySelectorAll(".tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -2014,19 +1815,142 @@
         renderBoardList();
       });
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      }
+      window.HunetBoard = {
+        applyCloudPosts: function (cloudPosts) {
+          posts = cloudPosts;
+          saveLocalPosts();
+          if (!listView.classList.contains("hidden")) {
+            renderBoardList();
+          }
+          if (!detailView.classList.contains("hidden") && activePostId) {
+            const cur = posts.find(function (p) { return p.id === activePostId; });
+            if (cur) {
+              syncDetailMetaOnly(cur);
+              renderComments(cur);
+            } else {
+              activePostId = null;
+              showView("list");
+            }
+          }
+          updateSystemTicker();
+        },
+        notifyListAfterCloudAction: function () {
+          showView("list");
+        }
+      };
 
-      // 즉시 실행
       updateSystemTicker();
       updateAdminButtonState();
-      subscribePosts();
+      renderBoardList();
+    })();
+  </script>
+
+  <!-- 2단계: 선택적 Firebase Firestore 연동 스크립트 (실패해도 1단계 UI에 영향 없음) -->
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+  <script>
+    (function () {
+      const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
+  authDomain: "hunet-7212f.firebaseapp.com",
+  databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
+  projectId: "hunet-7212f",
+  storageBucket: "hunet-7212f.firebasestorage.app",
+  messagingSenderId: "30170093493",
+  appId: "1:30170093493:web:b4dc4a67456be9f4a5ebfc",
+  measurementId: "G-RKP12HCBNZ"
+      };
+
+      const COLLECTION_NAME = "hunet_posts";
+      const statusEl = document.getElementById("syncStatusText");
+
+      const hasConfig =
+        FIREBASE_CONFIG &&
+        typeof FIREBASE_CONFIG.apiKey === "string" &&
+        FIREBASE_CONFIG.apiKey.trim() !== "" &&
+        !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+        FIREBASE_CONFIG.projectId &&
+        !FIREBASE_CONFIG.projectId.startsWith("YOUR_");
+
+      if (!hasConfig) {
+        if (statusEl) statusEl.textContent = "로컬 모드";
+        return;
+      }
+
+      if (typeof window.firebase === "undefined" || !window.firebase.firestore) {
+        if (statusEl) statusEl.textContent = "로컬 모드 (SDK 미로드)";
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        const db = firebase.firestore();
+        const colRef = db.collection(COLLECTION_NAME);
+        if (statusEl) statusEl.textContent = "Firestore 연결됨";
+
+        window.HunetCloud = {
+          enabled: true,
+          createPost: function (payload, onDone) {
+            colRef.add(payload).then(function (docRef) {
+              if (onDone) onDone(docRef.id);
+            }).catch(function (err) {
+              console.error(err);
+            });
+          },
+          updateComments: function (postId, nextComments) {
+            colRef.doc(postId).update({ comments: nextComments }).catch(function (err) {
+              console.error(err);
+            });
+          },
+          incrementField: function (postId, field) {
+            colRef.doc(postId).update({
+              [field]: firebase.firestore.FieldValue.increment(1)
+            }).catch(function (err) {
+              console.error(err);
+            });
+          },
+          deletePost: function (postId) {
+            colRef.doc(postId).delete().then(function () {
+              if (window.HunetBoard) window.HunetBoard.notifyListAfterCloudAction();
+            }).catch(function (err) {
+              console.error(err);
+            });
+          }
+        };
+
+        colRef.onSnapshot(function (snapshot) {
+          const list = [];
+          snapshot.forEach(function (docSnap) {
+            const data = docSnap.data() || {};
+            list.push({
+              id: docSnap.id,
+              category: data.category || "잡담",
+              title: data.title || "",
+              content: data.content || "",
+              isNotice: Boolean(data.isNotice),
+              authorToken: data.authorToken || "",
+              createdAt: data.createdAt || new Date().toISOString(),
+              views: Number(data.views || 0),
+              likes: Number(data.likes || 0),
+              comments: Array.isArray(data.comments) ? data.comments : []
+            });
+          });
+          list.sort(function (a, b) {
+            return new Date(b.createdAt) - new Date(a.createdAt);
+          });
+          if (window.HunetBoard) {
+            window.HunetBoard.applyCloudPosts(list);
+          }
+        }, function (err) {
+          console.error(err);
+          if (statusEl) statusEl.textContent = "로컬 모드";
+        });
+      } catch (err) {
+        console.error(err);
+        if (statusEl) statusEl.textContent = "로컬 모드";
+      }
     })();
   </script>
 </body>

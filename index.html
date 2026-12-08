@@ -1745,100 +1745,106 @@
         return Boolean(post && !post.isNotice && Number(post.likes || 0) >= HOT_LIKE_THRESHOLD);
       }
 
-      const SYSTEM_NOTICES = [
-        "게이트 관제청 실시간 관측: 전국 주요 도심 대기 마나 농도 정상 범위 유지 중. 전조 현상 포착 시 즉시 대피 바랍니다.",
-        "각성관리부 안내: 미등록 각성 행위 및 허가 구역 외 이능 발동 시 각성자 관리법에 의거 등록증 정지 및 형사 처벌 대상입니다.",
-        "각성자 통합정보망(AWAKE) 정기 동기화 완료. 성인 대상 무료 의무 각성 검사는 전국 각성검사원에서 예약 가능합니다.",
-        "고등급 의무 공략제 안내: B급 이상 헌터는 주기적 국가 지정 위험 게이트 공략 의무를 이행해야 합니다. (미이행 시 AWAKE 앱 불이행자 표기)",
-        "경찰청 이능보안과 협조: 도심 내 불법 각성 능력 사용, 등록증 도용 및 불법 개조 아티팩트 암거래 집중 단속 기간입니다.",
-        "국방부 제707특수임무단 이능중대 및 기갑부대 대(對)마나 방어 태세 정상 가동 중. 오지 고위험 게이트 특수 작전 상시 대기.",
-        "국립 마나 의료원(서울미래대 병원 본원) 안내: 마나 역류, 마나 중독증 및 몬스터 저주 상해 전문 외래 진료 정상 운영 중.",
-        "헌터위키(Hunter Wiki) 서버 점검 완료. 최근 온결(ON:GYEOL)·성장[星葬] 길드 공략 데이터 및 보스 몬스터 패턴 도감이 갱신되었습니다.",
-        "게이트 관제청 경보 기준 안내: 게이트 발생 후 통상 7일 경과 시 던전 브레이크 위험이 급증하므로 공략 길드는 제한 시간을 준수하십시오.",
-        "비각성자 안전 수칙: 고농도 마나 구역 장시간 노출 시 세포 변이 및 마나 중독증이 유발될 수 있으니 통제선 내부 출입을 엄금합니다.",
-        "각성검사원 공지: 재각성 및 스킬 진화 발현 시 7일 이내 관할 각성검사원에 출석하여 각성치 재산출 및 각성등록증을 갱신해야 합니다.",
-        "A.D.S 15년 3월 던전 쇼크 추모 기간 안내: 2011년 지옥의 날 희생자 및 순직 헌터·국군 장병을 기리는 국가 추모식이 거행됩니다.",
-        "생산계 공인 공방 협회 안내: 고등급 마정석 및 몬스터 부산물 거래 시 각성관리부 정식 인증 감정서를 반드시 확인하시기 바랍니다.",
-        "헌터 연금·세제 지원 안내: 현역 공략자 및 국가 지정 공방 소속 생산계 각성자는 각성자 통합정보망에서 소득세 감면 증빙을 발급받을 수 있습니다."
+      /* 게시글과 무관하게 상단에 흐르는 세계관 실시간 [속보] 목록 */
+const BREAKING_NEWS_FEED = [
+        "게이트 관제청 긴급 발령 — 서울 강남구 테헤란로 일대 B급 공간 균열 감지, 반경 500m 민간인 통제 및 대피 진행 중.",
+        "게이트 관제청 경보 — 부산 해운대구 3호 게이트 출현 164시간 경과, 던전 브레이크 임박으로 긴급 공략대 투입.",
+        "게이트 관제청 상황실 — 대전 유성구 지하철 환승역 인근 C급 게이트 발생, 관할 헌터 협회 1차 정찰대 진입 완료.",
+        "각성관리부 속보 — 인천 송도 해안가 미확인 적색 파장 관측, 인근 해상 선박 운항 전면 통제.",
+        "게이트 관제청 긴급 전파 — 경기 성남시 분당구 상공 마나 농도 급등, 고등급 균열 전조 현상으로 주민 실내 대피 권고.",
+        "게이트 관제청 특보 — 제주 한라산 남벽 레드게이트 발현 확인, 외부 통신 두절로 구조 공략팀 급파.",
+        "게이트 관제청 경보 — 서울 마포구 한강대교 북단 D급 게이트 조기 붕괴 조짐, 강변북로 양방향 전면 통제 중.",
+        "게이트 관제청 상황실 — 대구 수성구 도심 공원 내 다중 균열 동시 관측, 인근 학교 조기 하교 조치 발령.",
+        "게이트 관제청 긴급 발령 — 강원 설악산 일대 미측정 등급 공간 왜곡 포착, 정밀 파장 계측기 추가 투입.",
+        "게이트 관제청 속보 — 울산 공업단지 외곽 B급 던전 보스 개체 폭주 징후, 외곽 방어선 2단계 격상.",
+        "게이트 관제청 전파 — 서울 여의도 금융지구 지하 공동구 내 E급 게이트 발생, 야간 통행 제한 구역 지정.",
+        "게이트 관제청 경보 — 충남 태안 앞바다 해저 게이트 발현 추정, 해경·이능수색대 합동 경계 태세 돌입.",
+        "게이트 관제청 상황실 — 광주 광산구 일대 B급 게이트 제한 시간 4시간 미만 잔여, 예비 공략 길드 비상 소집.",
+        "게이트 관제청 속보 — 경기 파주시 비무장지대 인근 고농도 마나 폭풍 관측, 군·관제청 합동 감시망 가동.",
+        "게이트 관제청 긴급 전파 — 서울 송파구 잠실 일대 미확인 파장 진동 감지, 관제 드론 긴급 출격 완료.",
+        "헌터 저널 속보 — S급 길드 온결(ON:GYEOL)·성장[星葬], 수도권 동시 다발 A급 던전 합동 토벌 작전 돌입.",
+        "헌터 저널 현장 브리핑 — S급 길드 성장[星葬] 주력 공대, 동해안 심해형 A급 게이트 단독 공략 착수.",
+        "헌터 저널 속보 — 온결(ON:GYEOL) 길드 마스터 백여울 외 정예 공략조, 중부권 고위험 게이트 긴급 지원 파견.",
+        "헌터 저널 브리핑 — 성장[星葬] 시리우스·청하, 남부권 변이 던전 최단 시간 토벌 기록 경신 확인.",
+        "헌터 저널 속보 — 국내 3대 길드 긴급 연석회의 소집, 하반기 고등급 의무 공략제 배정 구역 조율 착수.",
+        "각성관리부 공지 — B급 이상 고등급 각성자 국가 지정 위험 게이트 3차 의무 공략 소집령 발령.",
+        "헌터 협회 상황실 — 서해안 B급 군락형 던전 48시간 만에 완전 소탕, 길드 연합 공략대 전원 무사 귀환.",
+        "헌터 저널 브리핑 — 신예 A급 각성자 3인 소속 독립 공대, 충북 단양 고난도 미궁 게이트 첫 돌파 성공.",
+        "헌터 협회 속보 — 수도권 1급 방어선 순찰 공략조 24시간 교대 체제 전환, 야간 돌발 균열 즉각 대응.",
+        "헌터 저널 전파 — 해외 원정 파견 중인 국내 S급·A급 헌터단, 태평양 연안 합동 토벌 작전 1단계 완료.",
+        "헌터 협회 공지 — 고등급 단독 공략 허가 심사 기준 강화, 2인 이상 서포터·힐러 동행 권고 발령.",
+        "헌터 저널 속보 — 주요 길드 신인 각성자 공개 스카우트 시즌 개막, 각성검사원 A등급 이상 판정자 이목 집중.",
+        "국방부 제707특수임무단 이능중대 출동 — 강원 태백산맥 오지 고위험 게이트 봉쇄 및 특수 작전 개시.",
+        "경찰청 이능보안과 발표 — 서울 영등포구 일대 미등록 각성자 불법 이능 사용 및 위조 각성등록증 유통 조직 검거.",
+        "국방부 합동참모본부 전파 — 제707특수임무단 이능중대·기갑부대, 동부 산악지대 대규모 마수 유출 저지 작전 완료.",
+        "경찰청 이능보안과 긴급 수배 — 도심 내 정신계·환각계 이능 악용 금융 범죄 용의자 공개 추적 착수.",
+        "각성관리부·경찰청 합동 단속 — 온라인 암시장 불법 개조 아티팩트 및 미신고 마정석 거래망 일제 압수수색.",
+        "경찰청 이능보안과 속보 — 심야 도심 고속도로 내 각성자 간 사적 이능 충돌 사건 발생, 관련자 전원 연행 조사 중.",
+        "국방부 브리핑 — 휴전선 인근 돌발 게이트 출현 대비 대(對)마나 특수 방호벽 및 이능중대 전진 배치 완료.",
+        "각성관리부 징계 공고 — 의무 공략제 3회 연속 불이행 B급 헌터 2인 각성등록증 효력 정지 및 AWAKE 불이행자 등재.",
+        "경찰청 이능보안과 전파 — 서울 홍대·이태원 일대 주말 야간 이능보안 순찰대 증원 배치, 미등록 각성 행위 집중 단속.",
+        "관세청·이능보안과 합동 속보 — 인천항 밀반입 해외 고위험 몬스터 부산물 및 저주 각인 무기 전량 압수.",
+        "국립 마나 의료원 비상 전파 — 경기 판교 던전 공략대 복귀 중 다수 마나 역류 환자 발생, 응급 병상 가동.",
+        "AWAKE 통합정보망 긴급 공지 — 전국 대기 마나 농도 일시 급등 관측, 노약자 및 비각성자 실외 활동 자제 권고.",
+        "공인 공방·거래소 속보 — S급 던전 부산물 및 고순도 마정석 긴급 경매 공고, 각성관리부 정밀 감정 착수.",
+        "각성검사원 긴급 안내 — 도심 마나 파동 영향으로 지연 각성 및 재각성 의심 신고 급증, 전국 검사원 야간 연장 운영.",
+        "헌터위키 실시간 갱신 — 제주 한라산 남벽 레드게이트 변이종 패턴 분석 데이터 등록, 공략 길드 주의 요망.",
+        "국립 마나 의료원 발표 — A급 정신 오염형 몬스터 저주 해독 신약 임상 성공, 전국 거점 병원 긴급 보급 개시.",
+        "생산계 공인 공방 협회 속보 — S급 마정석 기반 초고순도 마나 회복 포션 신형 라인업 국가 품질 인증 통과.",
+        "각성검사원 전파 — 금일 전국 성인 의무 각성 검사에서 신규 A급 전투계 각성자 1명 판정, 등록 절차 진행 중.",
+        "AWAKE 통합정보망 속보 — 전국 게이트 실시간 경보 알림망 4.2 패치 완료, 반경 1km 이내 전조 경보 수신 속도 개선.",
+        "헌터위키 긴급 수정 — 최근 출현 빈도가 급증한 심연형 보스 몬스터 '아광역 마나 흡수' 패턴 대응 매뉴얼 업데이트.",
+        "국립 마나 의료원 경고 — 저가형 비인증 마정석 장기 복용으로 인한 급성 마나 중독증 환자 급증, 정품 감정서 확인 필수.",
+        "공인 공방 브리핑 — S급 제작계 장인 신규 방어 아티팩트 감정 완료, 고위험 게이트 선봉 공략대 우선 배정 예정.",
+        "각성관리부 추모 전파 — A.D.S 15년 던전 쇼크 희생자 및 순직 헌터 추모 기간 운영, 전국 주요 길드 조기 게양."
+  
+        // 에이키 세츠고로 관련
+        "게이트 관제청 긴급 전파 — 서울 도심 내 돌발 균열 다발 발생, 무소속 S급 헌터 에이키 세츠고로 현장 단독 진입 확인.",
+        "헌터 협회 상황실 — 경기 외곽 B급 게이트, 인근을 지나던 무소속 S급 각성자의 개입으로 출현 12분 만에 조기 종결.",
+        "게이트 관제청 관측망 — 최근 수도권 내 게이트 출현 빈도가 비정상적 패턴을 보임에 따라 마나 파동 원인 정밀 분석 착수.",
+        "헌터 저널 단신 — 주요 길드 영입 1순위로 꼽히는 무소속 S급 전투계 헌터, 금주 공식 스카우트 제의 전면 고사 확인.",
+        "각성관리부 공지 — 개인 단위 돌발 게이트 처치 시 사후 보고 의무 재강조, 관할 관제청 미신고 공략에 주의 요망.",
+        "게이트 관제청 속보 — 서울 영등포구 고가도로 하부 C급 던전 브레이크 직전 상황, 신원 미상 고등급 헌터의 기습 타격으로 보스 소멸.",
+        "헌터위키 실시간 갱신 — 비정형 투척 무기를 사용하는 S급 프리랜서 헌터 목격담 급증, 공략 구역 겹침 시 오인 사격 주의.",
+
+        // 백여울 & 온결(ON:GYEOL) 관련
+        "헌터 저널 속보 — 온결(ON:GYEOL) 길드장 백여울, 서울 강서구 복합 균열 현장에서 고립된 민간인·탐사대 전원 무사 구조 완료.",
+        "게이트 관제청 브리핑 — 온결(ON:GYEOL) 정예 공략조, 중부권 다중 게이트 방어선 구축 완료 및 연쇄 브레이크 저지 성공.",
+        "헌터 협회 우수 사례 — 신생 길드 온결(ON:GYEOL), 금분기 던전 공략 작전 내 길드원 무사고·전원 귀환 기록 연속 달성.",
+        "각성관리부 전파 — 온결(ON:GYEOL) 길드 지원조, 충청권 대규모 게이트 붕괴 현장에 긴급 투입되어 피해자 대피 유도 중.",
+        "헌터 저널 인터뷰 예고 — '서로를 잇다' 온결(ON:GYEOL) 길드장 백여울, 신입 각성자 안전 매뉴얼 및 구조 공략 노하우 공개 예정.",
+        "게이트 관제청 상황실 — 경기도 남부 A급 게이트 공략전, 온결(ON:GYEOL) 길드장의 공간·감각 연결 지원으로 난전 돌파 성공.",
+        "헌터 협회 공지 — 다수 인원 동시 보호 및 구조 작전 시 온결(ON:GYEOL) 길드의 연계 운용 체계를 표준 참고 모델로 채택.",
+        "헌터 저널 단신 — 온결(ON:GYEOL) 길드, 하반기 신규 각성자 공개 모집 개시 '실적보다 함께 무사히 돌아올 동료를 찾습니다.'",
+
+        // 장이연 & 서울미래대학교 관련
+        "서울미래대학교 각성자연합 전파 — S급 학생회장 장이연 및 교내 공략단, 대학병원 인근 돌발 B급 게이트 즉각 봉쇄 완료.",
+        "게이트 관제청 경보 — 서울 성북구 일대 국지적 지진파 및 중력 이상 현상 관측, 서울미래대학교 S급 각성자 합동 제압 작전으로 인한 여파로 확인.",
+        "각성 의학 저널 속보 — 서울미래대학교 부속병원, 재난급 염동력·중력 조작 각성자의 마나 출력 안정화 임상 데이터 확보 발표.",
+        "헌터 저널 브리핑 — 서울미래대학교 최초 S급 각성자 장이연, 수도권 외곽 대규모 마수 군락을 중력 제어로 단독 제압 성공.",
+        "서울미래대학교 총동문회 공지 — 각성자 전문 학과 및 대학병원 연계 야간 응급 마나 치료 핫라인 24시간 상시 가동.",
+        "게이트 관제청 안내 — 금일 오후 서울 동북부 일대에서 감지된 진도 3.2 상당의 진동은 고등급 염동력 공략 작전에 따른 일시적 현상임.",
+        "헌터 저널 단신 — 대학생 S급 헌터 장이연, 학내 각성자 권익 보호 및 신입생 실전 적응 멘토링 프로그램 직접 주관.",
+        "국립 마나 의료원·서울미래대병원 공동 발표 — 고출력 각성자의 능력 제어 및 마나 역류 예방을 위한 차세대 정밀 검진 체계 도입.",
+
+        // 현청하(시리우스) & 성장[星葬] 관련
+        "성장[星葬] 길드 공식 전파 — 길드장 시리우스(0등성) 직속 수습단, 강원도 심산 레드게이트 잔존 구역 내 실종자 유품 수습 완료.",
+        "헌터 저널 속보 — 대형 길드 성장[星葬], 동해안 A급 게이트 붕괴 현장 투입 후 사후 처리 및 미수습 유해 인도 절차 개시.",
+        "게이트 관제청 브리핑 — 성장[星葬] 길드장 시리우스, 남부권 변이 던전 단독 진입 후 보스 개체 무력화 및 현장 통제권 인계.",
+        "각성관리부 감사패 수여 — 444명 정예 체제의 성장[星葬] 길드, 지난 1년간 장기 미제 게이트 실종자 신원 확인 및 유품 반환 공로 인정.",
+        "헌터위키 주의보 — 특수계 S급 '시리우스'의 광역 인지·감각 교란 능력을 모방한 저등급 환각계 범죄 사례 적발, 각별한 주의 요망.",
+        "헌터 저널 단신 — 성장[星葬] 길드, 외부 지원 요청 없이 독자 편성으로 수도권 고위험 던전 정화 및 사후 수습 일괄 종결.",
+        "국립 마나 의료원·성장[星葬] 협력 안내 — 게이트 재난 유가족 심리 안정 지원 및 실종 각성자 유품 디지털 기록 보관소 운영 확대.",
+        "게이트 관제청 상황실 — 전남 해안가 미확인 정신·감각 오염형 게이트 발생, 성장[星葬] 길드장 시리우스 현장 도착과 동시에 파장 차단.",
+
+        // 네 명 교차·합동 상황
+        "게이트 관제청 특보 — 수도권 A급 다중 게이트 동시 개방 사태, 온결·성장·서울미래대 공략단 및 무소속 S급 헌터 현장 집결 확인.",
+        "헌터 저널 긴급 브리핑 — 국내 주요 S급 각성자 4인 전선 합류로 서울 외곽 대형 던전 브레이크 위기 2시간 만에 완전 해제.",
+        "각성관리부 발표 — 금년도 최우수 게이트 대응 공로 표창 대상에 온결(ON:GYEOL), 성장[星葬], 서울미래대학교 각성자연합 선정.",
+        "AWAKE 통합정보망 실시간 기록 — S급 전투·특수계 각성자들의 즉각적인 현장 대응으로 금월 민간인 마수 피해율 역대 최저치 기록."
       ];
 
-      function extractNaturalTopic(post) {
-        const title = String(post.title || "").replace(/\s+/g, " ").trim();
-        const content = String(post.content || "").replace(/\s+/g, " ").trim();
-
-        const sentences = content
-          .split(/[.!?。\n]+/)
-          .map(function (s) { return s.trim(); })
-          .filter(function (s) { return s.length >= 6; });
-
-        let snippet = sentences.length > 0 ? sentences[0] : title;
-
-        snippet = snippet
-          .replace(/^(아니|근데|진짜|방금|오늘|어제|지금|솔직히|혹시|다들|님들)\s+/g, "")
-          .replace(/(하더라|한다더라|했더라|하네|했네|함|임|음|됨|같음|인듯|인가요|인가|일까요|할까요|했어요|했습니다|합니다|입니다|이다|였다|더라|거든요|잖아요|네요|군요|ㅠㅠ|ㅋㅋ+|ㅎㅎ+)+$/g, "")
-          .replace(/["'“”‘’]/g, "")
-          .trim();
-
-        if (snippet.length < 4) {
-          snippet = title.replace(/["'“”‘’]/g, "").trim();
-        }
-        if (snippet.length > 26) {
-          snippet = snippet.slice(0, 26).trim() + "…";
-        }
-        return snippet;
-      }
-
-      function detectLocationHint(text) {
-        const locMatch = text.match(/(서울|강남|홍대|여의도|잠실|인천|부산|대구|대전|광주|울산|수원|판교|제주|서초|용산|마포|종로|분당|일산|해운대|[가-힣]{2,4}(?:역|구|동|시|산|터널|대교|공단))/);
-        return locMatch ? locMatch[1] : "";
-      }
-
-      function detectGradeHint(text) {
-        const gradeMatch = text.match(/([SABCDEF]급|특급|고등급|저등급)/i);
-        return gradeMatch ? gradeMatch[1].toUpperCase() : "";
-      }
-
-      function buildBreakingSystemBroadcast(post) {
-        const topic = extractNaturalTopic(post);
-        const combined = `${post.title} ${post.content}`;
-        const loc = detectLocationHint(combined);
-        const grade = detectGradeHint(combined);
-        const locPrefix = loc ? `${loc} 일대 ` : "";
-        const gradePrefix = grade ? `${grade} ` : "";
-
-        if (post.isNotice) {
-          return `각성관리부 긴급 공지 발령 — ${topic} 관련 공식 지침이 하달되었습니다.`;
-        }
-        if (isHotPost(post)) {
-          return `헌터넷 실시간 이슈 — '${topic}' 제보에 각성자 여론 급집중, 관련 동향 모니터링 중.`;
-        }
-        if (post.category === "질문") {
-          return `헌터넷 질문 접수 — ${locPrefix}${gradePrefix}'${topic}' 관련 현장 경험자 및 정보 제보 요청 중.`;
-        }
-        if (/브레이크|붕괴|폭주|레드게이트|전조|균열|경보|대피/.test(combined)) {
-          return `게이트 관제청 긴급 전파 — ${locPrefix}${gradePrefix}${topic} 관련 마나 파장 급변 관측, 통제선 외곽 대피 권고.`;
-        }
-        if (/부상|병원|역류|중독|저주|응급|사망|순직|치료|의료원/.test(combined)) {
-          return `국립 마나 의료원 비상 상황실 — ${locPrefix}${topic} 관련 마나 손상 및 응급 이송 정황 접수.`;
-        }
-        if (/온결|성장|시리우스|청하|백여울|길드|랭커|스카우트|공대|길마/.test(combined)) {
-          return `헌터 저널 현장 브리핑 — ${gradePrefix}${topic} 관련 주요 길드 및 고등급 각성자 행보에 이목 집중.`;
-        }
-        if (/경찰|이능보안|707|군|암시장|미등록|다크|체포|단속|불법|범죄/.test(combined)) {
-          return `경찰청 이능보안과 합동 전파 — ${locPrefix}${topic} 관련 도심 내 불법 이능 행위 및 치안 동향 추적 중.`;
-        }
-        if (post.category === "게이트/던전" || /게이트|던전|보스|몬스터|토벌|공략|마수/.test(combined)) {
-          return `게이트 관제청 상황실 — ${locPrefix}${gradePrefix}${topic} 관련 던전 출현 및 공략 작전 경과 모니터링 중.`;
-        }
-        if (post.category === "아티팩트" || /아티팩트|마정석|포션|장비|무기|방어구|제련|공방|경매/.test(combined)) {
-          return `공인 공방·거래소 브리핑 — ${topic} 관련 아티팩트 감정 및 마정석 거래 시세 변동 주시.`;
-        }
-        if (post.category === "정보/위키" || /위키|아웨이크|AWAKE|등록증|검사원|각성|재각성/.test(combined)) {
-          return `AWAKE 통합정보망·헌터위키 — ${topic} 관련 현장 기록 및 각성자 데이터베이스 갱신 진행 중.`;
-        }
-
-        return `헌터넷 실시간 제보망 — ${locPrefix}${topic} 관련 목격담 및 현장 동향이 잇따라 접수되고 있습니다.`;
-      }
+      let breakingNewsIndex = Math.floor(Math.random() * BREAKING_NEWS_FEED.length);
 
       const STORAGE_KEYS = {
         POSTS: "hunet_posts_v1",
@@ -1945,7 +1951,7 @@
         }
       }
 
-      function updateSystemTicker() {
+      function updateSystemTicker(advanceFeed) {
         const now = new Date();
         const year = now.getFullYear();
         const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -1955,24 +1961,26 @@
         document.getElementById("systemDateText").textContent = `A.D.S ${adsYear} (${year}.${month}.${day})`;
 
         const noticeEl = document.getElementById("systemNoticeText");
-        let targetPost = null;
-        if (!detailView.classList.contains("hidden") && activePostId) {
-          targetPost = posts.find(function (p) { return p.id === activePostId; }) || null;
-        }
-        if (!targetPost && posts.length > 0) {
-          targetPost = posts[0];
-        }
 
-        if (targetPost) {
-          const breakingText = buildBreakingSystemBroadcast(targetPost);
-          noticeEl.innerHTML = `<span class="system-breaking-tag">[속보]</span>${escapeHtml(breakingText)}`;
+        /* 관리자 [공지]가 등록되어 있을 때만 최우선 표시 */
+        const activeNotice = posts.find(function (p) { return p.isNotice; });
+        if (activeNotice && !advanceFeed) {
+          noticeEl.innerHTML = `<span class="system-breaking-tag">[공지]</span>${escapeHtml(activeNotice.title)}`;
           return;
         }
 
-        const dateSeed = year * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-        const noticeIndex = dateSeed % SYSTEM_NOTICES.length;
-        noticeEl.textContent = SYSTEM_NOTICES[noticeIndex];
+        if (advanceFeed) {
+          breakingNewsIndex = (breakingNewsIndex + 1) % BREAKING_NEWS_FEED.length;
+        }
+
+        const headline = BREAKING_NEWS_FEED[breakingNewsIndex];
+        noticeEl.innerHTML = `<span class="system-breaking-tag">[속보]</span>${escapeHtml(headline)}`;
       }
+
+      /* 15초마다 새로운 속보 전파로 자동 전환 */
+      setInterval(function () {
+        updateSystemTicker(true);
+      }, 15000);
 
       function formatShortDate(isoStr) {
         const d = new Date(isoStr);
@@ -2014,7 +2022,6 @@
         }
 
         syncBrowserHistory(viewName, opts);
-        updateSystemTicker();
         try {
           window.scrollTo(0, 0);
         } catch (_) {}
@@ -2224,7 +2231,6 @@
         }
 
         syncDetailMetaOnly(post);
-        updateSystemTicker();
         showToast("조회수·추천수·비추수가 반영되었습니다.");
       });
 
@@ -2246,7 +2252,7 @@
         }
 
         renderDetailCategoryHeader(post);
-        updateSystemTicker();
+        updateSystemTicker(false);
         showToast(`'${targetCat}' 탭으로 게시글을 이동했습니다.`);
       });
 
@@ -2529,11 +2535,9 @@
         if (window.HunetCloud && window.HunetCloud.enabled) {
           window.HunetCloud.incrementField(post.id, "likes");
           syncDetailMetaOnly(post);
-          updateSystemTicker();
         } else {
           saveLocalPosts();
           syncDetailMetaOnly(post);
-          updateSystemTicker();
         }
       });
 
@@ -2563,6 +2567,7 @@
         } else {
           posts = posts.filter(function (p) { return p.id !== targetId; });
           saveLocalPosts();
+          updateSystemTicker(false);
           showView("list", { replace: true });
         }
       });
@@ -2722,6 +2727,7 @@
           );
           posts.unshift(localPost);
           saveLocalPosts();
+          updateSystemTicker(false);
           openPostDetail(localPost.id, { replace: true });
         }
       });
@@ -2959,7 +2965,7 @@
             const targetId = pendingDeepLinkPostId;
             pendingDeepLinkPostId = null;
             if (openPostDetail(targetId, { replace: true })) {
-              updateSystemTicker();
+              updateSystemTicker(false);
               return;
             }
           }
@@ -2980,14 +2986,14 @@
               showView("list", { replace: true });
             }
           }
-          updateSystemTicker();
+          updateSystemTicker(false);
         },
         notifyListAfterCloudAction: function () {
           showView("list", { replace: true });
         }
       };
 
-      updateSystemTicker();
+      updateSystemTicker(false);
       updateAdminButtonState();
 
       const initialHash = window.location.hash || "";

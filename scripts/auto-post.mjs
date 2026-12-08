@@ -55,7 +55,8 @@ function buildPrompt(existingTitles) {
 1. 에이키 세츠고로:
    - 무소속 S급 프리랜서. 바늘 투척을 주력으로 쓰며 B급 게이트를 12분 만에 정리하는 등 전투 센스가 규격 외라는 평가가 있음.
    - 2025년 봄 이민 온 뒤 서울 돌발 균열 빈도가 잦아진 것과 맞물려 불안·비판 여론이 존재함.
-   - <럭키> 능력과 "머리가 비었을수록 행운이 터져서 차에 치여도 안 다친다"는 식의 과장된 썰, 눈을 가리거나 주사위를 굴려 방향을 정하는 기행, 길드·관제청 보고를 대충 넘기고 도박이나 유흥을 기웃거린다는 목격담이 돌음.
+   - <럭키> 능력을 보유하고 있으나, **정확한 발동 조건과 메커니즘은 알려지지 않음**. (커뮤니티에서 뇌피셜·카더라·드립으로 추측하는 수준일 뿐, 발동 조건이 확정된 사실처럼 쓰지 말 것.)
+   - 눈을 가리거나 주사위를 굴려 방향을 정하는 기행, 길드·관제청 보고를 대충 넘기고 도박이나 유흥을 기웃거린다는 목격담이 돌음.
    - 한편으론 여동생을 알뜰히 챙기는 찐면모와 의외의 인간미 때문에 호감·옹호와 비난·경계가 극단적으로 갈리는 인물.
 
 2. 백여울 · 온결(ON:GYEOL):
@@ -77,7 +78,7 @@ function buildPrompt(existingTitles) {
    - 실리·실력주의 성향이 강하고 오만하며, 작전상 아군 통각 교란 등 환각을 쓰는 냉정함 때문에 두려움·비판과 유품 반환·사건 종결 공로에 대한 평가가 공존함.
 
 [작성 규칙]
-1. posts 배열에 서로 다른 주제와 관점의 게시글 ${POSTS_PER_RUN}개를 작성하세요.
+1. posts 배열에 서로 다른 주제와 관점의 게시글 ${POSTS_PER_RUN}개를 순서대로(1번째, 2번째, 3번째) 작성하세요.
 2. category는 반드시 다음 중 하나여야 합니다: ${ALLOWED_CATEGORIES.join(", ")}
 3. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요. 대댓글이 앞 댓글과 무관하게 붕 뜨지 않도록 자연스럽게 이어가세요.
 4. 게시글 작성자가 직접 답글을 다는 경우 isPostAuthor를 true로 설정하세요.
@@ -148,12 +149,16 @@ async function generatePostsWithGemini(existingTitles) {
   return parsed.posts;
 }
 
-function toFirestoreDocument(postItem, index) {
+function toFirestoreDocument(postItem, publishedIndex) {
   const category = ALLOWED_CATEGORIES.includes(postItem.category) ? postItem.category : "잡담";
   const title = String(postItem.title || "").trim();
   const content = String(postItem.content || "").trim();
   const authorToken = makeId("ai_author");
-  const baseTime = Date.now() - (POSTS_PER_RUN - 1 - index) * 80 * 60 * 1000;
+
+  // 발행 순서(0 -> 1 -> 2)대로 createdAt이 오름차순이 되도록 고정
+  // 최신순 정렬 시 3번째 글이 가장 위, 오름차순 정렬 시 1 -> 2 -> 3 순서가 유지됨
+  const runStartTime = Date.now() - POSTS_PER_RUN * 10 * 60 * 1000;
+  const baseTime = runStartTime + publishedIndex * 5 * 60 * 1000;
 
   const commentValues = [];
   (Array.isArray(postItem.comments) ? postItem.comments : []).forEach((c, cIdx) => {
@@ -161,7 +166,7 @@ function toFirestoreDocument(postItem, index) {
     if (!cContent) return;
 
     const parentId = makeId("c");
-    const cTime = new Date(baseTime + (cIdx + 1) * 9 * 60 * 1000).toISOString();
+    const cTime = new Date(baseTime + (cIdx + 1) * 30 * 1000).toISOString();
 
     commentValues.push({
       mapValue: {
@@ -180,7 +185,7 @@ function toFirestoreDocument(postItem, index) {
       const rContent = String(r?.content || "").trim();
       if (!rContent) return;
 
-      const rTime = new Date(baseTime + (cIdx + 1) * 9 * 60 * 1000 + (rIdx + 1) * 3 * 60 * 1000).toISOString();
+      const rTime = new Date(baseTime + (cIdx + 1) * 30 * 1000 + (rIdx + 1) * 10 * 1000).toISOString();
       commentValues.push({
         mapValue: {
           fields: {
@@ -204,7 +209,7 @@ function toFirestoreDocument(postItem, index) {
     title,
     category,
     fields: {
-      seedKey: { stringValue: `ai_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}` },
+      seedKey: { stringValue: `ai_${Date.now()}_${publishedIndex}_${Math.random().toString(36).slice(2, 6)}` },
       category: { stringValue: category },
       title: { stringValue: title },
       content: { stringValue: content },

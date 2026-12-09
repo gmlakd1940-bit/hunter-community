@@ -262,6 +262,66 @@ function makeId(prefix = "ai") {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/**
+ * 추천 수(likes)에 비례한 목표 총 댓글(대댓글 포함) 수 계산
+ * - likes가 적으면 3~6개 수준
+ * - likes가 많을수록(예: 100 이상) 18~30개 수준까지 비례 증가
+ */
+function getTargetCommentCountForLikes(likes) {
+  const safeLikes = Math.max(0, Number(likes || 0));
+  if (safeLikes < 25) return randInt(3, 6);
+  if (safeLikes < 50) return randInt(6, 10);
+  if (safeLikes < 80) return randInt(10, 15);
+  if (safeLikes < 105) return randInt(14, 21);
+  return randInt(18, 28);
+}
+
+function planRunMetrics(count) {
+  const plans = [];
+  for (let i = 0; i < count; i++) {
+    const likes = randInt(18, 135);
+    const views = randInt(Math.max(320, likes * 12), Math.max(1200, likes * 32));
+    const dislikes = randInt(0, Math.min(45, Math.floor(likes * 0.35)));
+    const targetComments = getTargetCommentCountForLikes(likes);
+    plans.push({ likes, views, dislikes, targetComments });
+  }
+  return plans;
+}
+
+async function callGeminiJson(promptText, temperature = 0.95) {
+  if (!GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY 환경변수가 설정되어 있지 않습니다. GitHub Secrets에 추가해 주세요.");
+  }
+
+  const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [
+        {
+          parts: [{ text: promptText }]
+        }
+      ],
+      generationConfig: {
+        temperature,
+        responseMimeType: "application/json"
+      }
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`Gemini API 호출 실패: ${res.status} ${await res.text()}`);
+  }
+
+  const data = await res.json();
+  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) {
+    throw new Error("Gemini 응답에서 텍스트를 찾을 수 없습니다.");
+  }
+
+  return JSON.parse(rawText);
+}
+
 async function fetchExistingTitles() {
   const res = await fetch(`${FIRESTORE_URL}?pageSize=300`);
   if (!res.ok) {
@@ -276,14 +336,11 @@ async function fetchExistingTitles() {
   return titles;
 }
 
-function buildPrompt(existingTitles) {
-  const recentSample = Array.from(existingTitles).slice(-30).join("\n- ");
-  const memeGuide = MEME_IMAGES.map((m) => `- "${m.key}": ${m.desc}`).join("\n");
-
+function buildWorldContext() {
   return `
-당신은 한국어 익명 각성자 커뮤니티 'Hunet'의 다양한 유저들을 연기해 게시글 ${POSTS_PER_RUN}개를 생성합니다.
-모든 글쓴이와 댓글 작성자의 닉네임은 게시판 시스템상 '무명'으로 표시되므로 본문에 닉네임을 따로 적지 마세요.
-대신 **각 게시글마다 작성자의 실제 직업과 입장(예: 약사, 일반 출퇴근 직장인, 헌터 전문 유튜버, 사회부·이능 담당 기자, 수험생/대학생, 공인 공방 엔지니어, 국립 마나 의료원 간호사, 자영업자, C급 현업 헌터 등)을 내부적으로 설정**하여, 그 직업군 특유의 관점·전문 용어·고충·말투가 글과 댓글 반응에 자연스럽게 묻어나게 작성하세요.
+당신은 한국어 익명 각성자 커뮤니티 'Hunet'의 다양한 유저들을 연기합니다.
+모든 글쓴이와 댓글 작성자의 닉네임은 게시판 시스템상 '무명'으로 표시되므로 본문이나 댓글에 닉네임을 따로 적지 마세요.
+각 게시글마다 작성자의 실제 직업과 입장(예: 약사, 일반 출퇴근 직장인, 헌터 전문 유튜버, 사회부·이능 담당 기자, 수험생/대학생, 공인 공방 엔지니어, 국립 마나 의료원 간호사, 자영업자, C급 현업 헌터 등)을 설정하여, 그 직업군 특유의 관점·전문 용어·고충·말투가 글과 댓글 반응에 자연스럽게 묻어나게 작성하세요.
 
 [대한민국 헌터 체제 & 세계관 디테일]
 - 시대적 배경과 변화: 2011년 3월 '던전 쇼크' 대재앙 이후 15년(A.D.S 15년)이 흐른 대한민국. 초기엔 각성자라는 개념조차 정립되지 않아 공포와 혼란, 무방비 상태가 극심했으나, 지금은 민관군이 함께 움직이는 방어·관리 체계와 헌터 문화가 자리 잡음. 성인 의무 각성 검사와 등급 체계, 각성등록증 기반 신분·활동 관리가 일상이 되었지만, 15년 전 참사의 트라우마와 실종·유가족 문제는 여전히 깊은 그림자를 남기고 있음.
@@ -332,6 +389,21 @@ function buildPrompt(existingTitles) {
    - 근무 중 본명 대신 별 이름(0~6등성) 호칭을 쓰고 외부 협력에 폐쇄적이며, 퇴근 후엔 사생활에 무관심한 편. 오른눈 검은 붕대와 오드아이, 검은 정장·장치마·베일 차림으로 회자됨.
    - 2021년 12월 1일 각성 폭주 당시 도시 전체가 2011년 대참사 환각으로 덮였던 사건의 당사자이며, 장례지도사 삼촌 밑에서 자라며 2011년 참사로 잃은 어머니의 흔적과 아버지의 행방을 쫓는 배경이 있음.
    - 실리·실력주의 성향이 강하고 오만하며, 작전상 아군 통각 교란 등 환각을 쓰는 냉정함 때문에 두려움·비판과 유품 반환·사건 종결 공로에 대한 평가가 공존함.
+`.trim();
+}
+
+function buildPrompt(existingTitles, metricPlans) {
+  const recentSample = Array.from(existingTitles).slice(-30).join("\n- ");
+  const memeGuide = MEME_IMAGES.map((m) => `- "${m.key}": ${m.desc}`).join("\n");
+  const planLines = metricPlans
+    .map(
+      (p, idx) =>
+        `- ${idx + 1}번째 글: 예상 추천수 약 ${p.likes}개 → 댓글+대댓글 총 ${p.targetComments}개 분량으로 풍부하게 작성`
+    )
+    .join("\n");
+
+  return `
+${buildWorldContext()}
 
 [작성 규칙 & 미디어 첨부 규칙]
 1. posts 배열에 서로 다른 직업·입장의 작성자가 쓴 게시글 ${POSTS_PER_RUN}개를 순서대로(1번째, 2번째, 3번째) 작성하세요.
@@ -345,7 +417,11 @@ ${memeGuide}
 4. **유튜브 링크 활용:**
    - 생성되는 ${POSTS_PER_RUN}개 게시글 중 **최소 1개 이상**에는 헌터 뉴스·분석 채널·현장 블박/쇼츠 느낌의 가상 유튜브 링크(예: \`https://youtu.be/awake_clip_94x\`)와 함께 영상 내용 요약·코멘트를 자연스럽게 본문에 포함하세요.
 5. category는 반드시 다음 중 하나여야 합니다: ${ALLOWED_CATEGORIES.join(", ")}
-6. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요. 댓글과 대댓글은 순수 텍스트로만 작성하세요.
+6. **추천 수 비례 댓글·대댓글 생성:**
+   - 각 글의 추천 수에 맞춰 아래 목표 수량대로 최상위 댓글(\`comments\`)과 대댓글(\`replies\`)을 합산해 충분히 작성하세요. (예: 목표가 20개라면 최상위 댓글 12~14개 + 대댓글 6~8개처럼 분배)
+   - 추천 수가 높은 인기글일수록 다양한 관점의 유저들이 몰려와 공감·반박·드립·현장 썰·대댓글 티키타카가 이어지는 자연스러운 익명 커뮤니티 분위기를 살리세요.
+   - 댓글과 대댓글은 순수 텍스트로만 작성하세요.
+${planLines}
 7. 게시글 작성자가 직접 답글을 다는 경우 isPostAuthor를 true로 설정하세요.
 8. 아래 기존 제목과 중복되지 않게 작성하세요:
 - ${recentSample || "(없음)"}
@@ -376,43 +452,60 @@ ${memeGuide}
 `.trim();
 }
 
-async function generatePostsWithGemini(existingTitles) {
-  if (!GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY 환경변수가 설정되어 있지 않습니다. GitHub Secrets에 추가해 주세요.");
-  }
-
-  const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [{ text: buildPrompt(existingTitles) }]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.95,
-        responseMimeType: "application/json"
-      }
-    })
-  });
-
-  if (!res.ok) {
-    throw new Error(`Gemini API 호출 실패: ${res.status} ${await res.text()}`);
-  }
-
-  const data = await res.json();
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error("Gemini 응답에서 텍스트를 찾을 수 없습니다.");
-  }
-
-  const parsed = JSON.parse(rawText);
+async function generatePostsWithGemini(existingTitles, metricPlans) {
+  const parsed = await callGeminiJson(buildPrompt(existingTitles, metricPlans), 0.95);
   if (!Array.isArray(parsed.posts) || parsed.posts.length === 0) {
     throw new Error("Gemini 응답의 posts 배열이 비어 있습니다.");
   }
-
   return parsed.posts;
+}
+
+/**
+ * 1차 생성 결과의 댓글(대댓글 포함) 개수가 목표치보다 적을 때,
+ * 해당 글의 문맥에 맞춰 추가 댓글/대댓글을 Gemini에게 새로 요청합니다.
+ */
+async function generateExtraCommentsWithGemini(postItem, missingCount, existingCommentTexts) {
+  if (missingCount <= 0) return [];
+
+  const sampleComments = existingCommentTexts.slice(-12).join("\n- ");
+  const prompt = `
+${buildWorldContext()}
+
+아래 게시글의 분위기와 본문 내용, 기존 댓글 흐름에 이어지는 **추가 댓글 및 대댓글**을 새로 작성하세요.
+정형화된 복사·붙여넣기 문구가 아니라, 이 게시글의 주제와 등장 인물/기관/직업군 맥락에 딱 맞는 생생한 커뮤니티 반응이어야 합니다.
+모든 항목은 순수 텍스트로만 작성하고, 텍스트로 짤을 묘사하거나 이미지 URL을 넣지 마세요.
+
+[대상 게시글]
+- 카테고리: ${postItem.category}
+- 제목: ${postItem.title}
+- 본문:
+${postItem.content}
+
+[기존 댓글 일부]
+- ${sampleComments || "(없음)"}
+
+[요청 수량]
+- 최상위 댓글과 대댓글(\`replies\`)을 합쳐 총 **${missingCount}개**가 되도록 생성하세요. (예: 최상위 댓글 ${Math.max(1, Math.ceil(missingCount * 0.65))}개 내외, 나머지는 대댓글로 배분)
+
+반드시 아래 JSON 스키마 형식으로만 응답하세요:
+{
+  "extraComments": [
+    {
+      "isPostAuthor": false,
+      "content": "추가 댓글 내용",
+      "replies": [
+        {
+          "isPostAuthor": false,
+          "content": "추가 대댓글 내용"
+        }
+      ]
+    }
+  ]
+}
+`.trim();
+
+  const parsed = await callGeminiJson(prompt, 0.95);
+  return Array.isArray(parsed.extraComments) ? parsed.extraComments : [];
 }
 
 function resolveImageValues(imageKey, state) {
@@ -429,7 +522,137 @@ function resolveImageValues(imageKey, state) {
   return [{ stringValue: found.url }];
 }
 
-function toFirestoreDocument(postItem, publishedIndex, imageState) {
+function appendCommentThread(rawList, authorToken, commentValues, topLevelIds, usedContents, startTimeMs, maxItems) {
+  let cursor = startTimeMs;
+  let added = 0;
+
+  for (const c of Array.isArray(rawList) ? rawList : []) {
+    if (added >= maxItems) break;
+    const cContent = String(c?.content || "").trim();
+    if (!cContent || usedContents.has(cContent)) continue;
+
+    const parentId = makeId("c");
+    topLevelIds.push(parentId);
+    usedContents.add(cContent);
+
+    commentValues.push({
+      mapValue: {
+        fields: {
+          id: { stringValue: parentId },
+          parentId: { nullValue: null },
+          authorToken: { stringValue: c.isPostAuthor ? authorToken : makeId("ai_user") },
+          isPostAuthor: { booleanValue: Boolean(c.isPostAuthor) },
+          content: { stringValue: cContent },
+          createdAt: { stringValue: new Date(cursor).toISOString() }
+        }
+      }
+    });
+    added++;
+    cursor += randInt(15, 40) * 1000;
+
+    for (const r of Array.isArray(c?.replies) ? c.replies : []) {
+      if (added >= maxItems) break;
+      const rContent = String(r?.content || "").trim();
+      if (!rContent || usedContents.has(rContent)) continue;
+
+      usedContents.add(rContent);
+      commentValues.push({
+        mapValue: {
+          fields: {
+            id: { stringValue: makeId("c") },
+            parentId: { stringValue: parentId },
+            authorToken: { stringValue: r.isPostAuthor ? authorToken : makeId("ai_user") },
+            isPostAuthor: { booleanValue: Boolean(r.isPostAuthor) },
+            content: { stringValue: rContent },
+            createdAt: { stringValue: new Date(cursor).toISOString() }
+          }
+        }
+      });
+      added++;
+      cursor += randInt(8, 20) * 1000;
+    }
+  }
+
+  return { added, nextCursor: cursor };
+}
+
+async function buildEnrichedComments(postItem, authorToken, baseTime, targetTotal) {
+  const commentValues = [];
+  const usedContents = new Set();
+  const topLevelIds = [];
+
+  // 1단계: Gemini 본문 생성 시 함께 나온 댓글 + 대댓글 반영
+  const firstPass = appendCommentThread(
+    postItem.comments,
+    authorToken,
+    commentValues,
+    topLevelIds,
+    usedContents,
+    baseTime + 30 * 1000,
+    targetTotal
+  );
+
+  let timeCursor = firstPass.nextCursor;
+  const remaining = targetTotal - commentValues.length;
+
+  // 2단계: 추천 수 비례 목표치에 못 미치면 Gemini로 문맥 맞춤 추가 댓글/대댓글 생성
+  if (remaining > 0) {
+    try {
+      const extraList = await generateExtraCommentsWithGemini(
+        postItem,
+        remaining,
+        Array.from(usedContents)
+      );
+      const secondPass = appendCommentThread(
+        extraList,
+        authorToken,
+        commentValues,
+        topLevelIds,
+        usedContents,
+        timeCursor,
+        remaining
+      );
+      timeCursor = secondPass.nextCursor;
+    } catch (err) {
+      console.warn(`[경고] 추가 댓글 문맥 생성 실패, 최소 보충으로 대체합니다: ${err.message}`);
+    }
+  }
+
+  // 3단계: API 호출이 덜 채워졌을 경우에만 안전 폴백으로 남은 개수 채움
+  let safetyGuard = 0;
+  while (commentValues.length < targetTotal && safetyGuard < 50) {
+    safetyGuard++;
+    const canAttachToParent = topLevelIds.length > 0 && Math.random() < 0.35;
+    const parentId = canAttachToParent ? topLevelIds[randInt(0, topLevelIds.length - 1)] : null;
+    const fallbackText = canAttachToParent
+      ? `맞는 말이네. 상황 돌아가는 거 보면 더 지켜봐야 할 듯 (${safetyGuard})`
+      : `이 글 여론 꽤 모이네. 현장 반응 계속 올라올 듯 (${safetyGuard})`;
+
+    if (usedContents.has(fallbackText)) continue;
+    usedContents.add(fallbackText);
+
+    const newId = makeId("c");
+    if (!parentId) topLevelIds.push(newId);
+
+    commentValues.push({
+      mapValue: {
+        fields: {
+          id: { stringValue: newId },
+          parentId: parentId ? { stringValue: parentId } : { nullValue: null },
+          authorToken: { stringValue: makeId("ai_user") },
+          isPostAuthor: { booleanValue: false },
+          content: { stringValue: fallbackText },
+          createdAt: { stringValue: new Date(timeCursor).toISOString() }
+        }
+      }
+    });
+    timeCursor += randInt(10, 25) * 1000;
+  }
+
+  return commentValues;
+}
+
+async function toFirestoreDocument(postItem, publishedIndex, imageState, plan) {
   const category = ALLOWED_CATEGORIES.includes(postItem.category) ? postItem.category : "잡담";
   const title = String(postItem.title || "").trim();
   const content = String(postItem.content || "").trim();
@@ -440,57 +663,22 @@ function toFirestoreDocument(postItem, publishedIndex, imageState) {
   const runStartTime = now - 60 * 60 * 1000;
   const baseTime = runStartTime + publishedIndex * 5 * 60 * 1000;
 
-  // 댓글 및 대댓글에는 이미지 필드를 일절 포함하지 않음 (텍스트 전용)
-  const commentValues = [];
-  (Array.isArray(postItem.comments) ? postItem.comments : []).forEach((c, cIdx) => {
-    const cContent = String(c?.content || "").trim();
-    if (!cContent) return;
+  const { likes, views, dislikes, targetComments } = plan;
+  const commentValues = await buildEnrichedComments(
+    { category, title, content, comments: postItem.comments },
+    authorToken,
+    baseTime,
+    targetComments
+  );
 
-    const parentId = makeId("c");
-    const cTime = new Date(baseTime + (cIdx + 1) * 30 * 1000).toISOString();
-
-    commentValues.push({
-      mapValue: {
-        fields: {
-          id: { stringValue: parentId },
-          parentId: { nullValue: null },
-          authorToken: { stringValue: c.isPostAuthor ? authorToken : makeId("ai_user") },
-          isPostAuthor: { booleanValue: Boolean(c.isPostAuthor) },
-          content: { stringValue: cContent },
-          createdAt: { stringValue: cTime }
-        }
-      }
-    });
-
-    (Array.isArray(c?.replies) ? c.replies : []).forEach((r, rIdx) => {
-      const rContent = String(r?.content || "").trim();
-      if (!rContent) return;
-
-      const rTime = new Date(baseTime + (cIdx + 1) * 30 * 1000 + (rIdx + 1) * 10 * 1000).toISOString();
-      commentValues.push({
-        mapValue: {
-          fields: {
-            id: { stringValue: makeId("c") },
-            parentId: { stringValue: parentId },
-            authorToken: { stringValue: r.isPostAuthor ? authorToken : makeId("ai_user") },
-            isPostAuthor: { booleanValue: Boolean(r.isPostAuthor) },
-            content: { stringValue: rContent },
-            createdAt: { stringValue: rTime }
-          }
-        }
-      });
-    });
-  });
-
-  const views = randInt(320, 3400);
-  const likes = randInt(18, 135);
-  const dislikes = randInt(0, 45);
   const orderTag = String(publishedIndex + 1).padStart(3, "0");
 
   return {
     title,
     category,
     hasImage: imageValues.length > 0,
+    likes,
+    commentCount: commentValues.length,
     fields: {
       seedKey: { stringValue: `ai_${now}_seq${orderTag}_${Math.random().toString(36).slice(2, 6)}` },
       category: { stringValue: category },
@@ -510,12 +698,14 @@ function toFirestoreDocument(postItem, publishedIndex, imageState) {
 
 async function main() {
   const existingTitles = await fetchExistingTitles();
-  const aiPosts = await generatePostsWithGemini(existingTitles);
+  const metricPlans = planRunMetrics(POSTS_PER_RUN);
+  const aiPosts = await generatePostsWithGemini(existingTitles, metricPlans);
   const imageState = { attachedInRun: false };
 
   let published = 0;
   for (let i = 0; i < aiPosts.length && published < POSTS_PER_RUN; i++) {
-    const docData = toFirestoreDocument(aiPosts[i], published, imageState);
+    const plan = metricPlans[published] || planRunMetrics(1)[0];
+    const docData = await toFirestoreDocument(aiPosts[i], published, imageState, plan);
     if (!docData.title || !docData.fields.content.stringValue) continue;
     if (existingTitles.has(docData.title)) continue;
 
@@ -531,7 +721,9 @@ async function main() {
 
     existingTitles.add(docData.title);
     published++;
-    console.log(`[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title}${docData.hasImage ? " (본문 이미지 첨부됨)" : ""}`);
+    console.log(
+      `[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title} (추천 ${docData.likes} / 댓글 ${docData.commentCount})${docData.hasImage ? " (본문 이미지 첨부됨)" : ""}`
+    );
   }
 
   console.log(`총 ${published}개 AI 게시글 발행 완료.`);
@@ -541,3 +733,6 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+```[cite: 2]
+
+추천 수가 높게 책정된 게시글일수록 `generateExtraCommentsWithGemini`가 글 내용과 기존 댓글 흐름을 읽고 이어지는 댓글·대댓글을 새로 만들어 주므로, 인기글일수록 댓글 창이 훨씬 자연스럽게 풍성해집니다[cite: 2].

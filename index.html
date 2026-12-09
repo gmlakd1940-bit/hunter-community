@@ -727,6 +727,12 @@
       gap: 8px;
     }
 
+    .post-view-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .admin-control-panel {
       background-color: #111111;
       color: #ffffff;
@@ -787,6 +793,90 @@
       border-radius: 2px;
       outline: none;
       min-height: 28px;
+    }
+
+    .admin-edit-box {
+      background-color: #fafafa;
+      border: 1px solid #111111;
+      border-left: 4px solid var(--accent);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .admin-edit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #111111;
+    }
+
+    .admin-edit-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .admin-edit-row select {
+      border: 1px solid var(--border-light);
+      background-color: #ffffff;
+      padding: 7px 10px;
+      border-radius: 2px;
+      outline: none;
+      min-width: 116px;
+    }
+
+    .admin-edit-row input[type="text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 1px solid var(--border-light);
+      background-color: #ffffff;
+      padding: 7px 10px;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .admin-edit-row input[type="text"]:focus,
+    .admin-edit-row select:focus,
+    .admin-edit-textarea:focus {
+      border-color: #111111;
+    }
+
+    .admin-edit-notice-row {
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #111111;
+    }
+
+    .admin-edit-notice-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-edit-textarea {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--border-light);
+      background-color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 2px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .admin-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .post-view-images {
@@ -1408,14 +1498,17 @@
       .post-view-title {
         font-size: 16px;
       }
-      .form-row {
+      .form-row,
+      .admin-edit-row {
         flex-direction: column;
         gap: 8px;
       }
-      .form-row select {
+      .form-row select,
+      .admin-edit-row select {
         width: 100%;
       }
-      .write-textarea {
+      .write-textarea,
+      .admin-edit-textarea {
         height: 200px;
       }
       .comment-item.is-reply {
@@ -1536,9 +1629,44 @@
             <span>추천 <strong id="detailLikesTop">0</strong></span>
             <span>비추 <strong id="detailDislikesTop">0</strong></span>
           </div>
-          <div>
+          <div class="post-view-meta-right">
+            <button type="button" class="btn-outline hidden" id="editPostBtn">게시글 수정</button>
             <button type="button" class="comment-del-btn hidden" id="deletePostBtn">게시글 삭제</button>
           </div>
+        </div>
+      </div>
+
+      <!-- 관리자 전용 글 내용 수정 에디터 -->
+      <div class="admin-edit-box hidden" id="adminEditBox">
+        <div class="admin-edit-header">
+          <span><span class="system-badge">ADMIN</span> 게시글 내용 수정</span>
+          <span style="font-size: 11px; color: #71717a; font-weight: 600;">제목 · 카테고리 · 본문 편집</span>
+        </div>
+
+        <div class="admin-edit-row">
+          <select id="adminEditCategory">
+            <option value="질문">질문</option>
+            <option value="잡담">잡담</option>
+            <option value="게이트/던전">게이트/던전</option>
+            <option value="길드/랭커">길드/랭커</option>
+            <option value="아티팩트">아티팩트</option>
+            <option value="정보/위키">정보/위키</option>
+          </select>
+          <input type="text" id="adminEditTitle" maxlength="100" placeholder="제목을 입력하세요" />
+        </div>
+
+        <div class="admin-edit-notice-row">
+          <label>
+            <input type="checkbox" id="adminEditIsNotice" />
+            <span>상단 고정 [공지]로 설정</span>
+          </label>
+        </div>
+
+        <textarea class="admin-edit-textarea" id="adminEditContent" placeholder="수정할 본문 내용을 입력하세요"></textarea>
+
+        <div class="admin-edit-actions">
+          <button type="button" class="btn-outline" id="cancelAdminEditBtn">취소</button>
+          <button type="button" class="write-btn" id="saveAdminEditBtn">수정 저장</button>
         </div>
       </div>
 
@@ -1745,8 +1873,7 @@
         return Boolean(post && !post.isNotice && Number(post.likes || 0) >= HOT_LIKE_THRESHOLD);
       }
 
-      /* 게시글과 무관하게 상단에 흐르는 세계관 실시간 [속보] 목록 */
-const BREAKING_NEWS_FEED = [
+      const BREAKING_NEWS_FEED = [
         "게이트 관제청 긴급 발령 — 서울 강남구 테헤란로 일대 B급 공간 균열 감지, 반경 500m 민간인 통제 및 대피 진행 중.",
         "게이트 관제청 경보 — 부산 해운대구 3호 게이트 출현 164시간 경과, 던전 브레이크 임박으로 긴급 공략대 투입.",
         "게이트 관제청 상황실 — 대전 유성구 지하철 환승역 인근 C급 게이트 발생, 관할 헌터 협회 1차 정찰대 진입 완료.",
@@ -1797,8 +1924,6 @@ const BREAKING_NEWS_FEED = [
         "국립 마나 의료원 경고 — 저가형 비인증 마정석 장기 복용으로 인한 급성 마나 중독증 환자 급증, 정품 감정서 확인 필수.",
         "공인 공방 브리핑 — S급 제작계 장인 신규 방어 아티팩트 감정 완료, 고위험 게이트 선봉 공략대 우선 배정 예정.",
         "각성관리부 추모 전파 — A.D.S 15년 던전 쇼크 희생자 및 순직 헌터 추모 기간 운영, 전국 주요 길드 조기 게양.",
-  
-        // 에이키 세츠고로 관련
         "게이트 관제청 긴급 전파 — 서울 도심 내 돌발 균열 다발 발생, 무소속 S급 헌터 에이키 세츠고로 현장 단독 진입 확인.",
         "헌터 협회 상황실 — 경기 외곽 B급 게이트, 인근을 지나던 무소속 S급 각성자의 개입으로 출현 12분 만에 조기 종결.",
         "게이트 관제청 관측망 — 최근 수도권 내 게이트 출현 빈도가 비정상적 패턴을 보임에 따라 마나 파동 원인 정밀 분석 착수.",
@@ -1806,8 +1931,6 @@ const BREAKING_NEWS_FEED = [
         "각성관리부 공지 — 개인 단위 돌발 게이트 처치 시 사후 보고 의무 재강조, 관할 관제청 미신고 공략에 주의 요망.",
         "게이트 관제청 속보 — 서울 영등포구 고가도로 하부 C급 던전 브레이크 직전 상황, 신원 미상 고등급 헌터의 기습 타격으로 보스 소멸.",
         "헌터위키 실시간 갱신 — 비정형 투척 무기를 사용하는 S급 프리랜서 헌터 목격담 급증, 공략 구역 겹침 시 오인 사격 주의.",
-
-        // 백여울 & 온결(ON:GYEOL) 관련
         "헌터 저널 속보 — 온결(ON:GYEOL) 길드장 백여울, 서울 강서구 복합 균열 현장에서 고립된 민간인·탐사대 전원 무사 구조 완료.",
         "게이트 관제청 브리핑 — 온결(ON:GYEOL) 정예 공략조, 중부권 다중 게이트 방어선 구축 완료 및 연쇄 브레이크 저지 성공.",
         "헌터 협회 우수 사례 — 신생 길드 온결(ON:GYEOL), 금분기 던전 공략 작전 내 길드원 무사고·전원 귀환 기록 연속 달성.",
@@ -1816,8 +1939,6 @@ const BREAKING_NEWS_FEED = [
         "게이트 관제청 상황실 — 경기도 남부 A급 게이트 공략전, 온결(ON:GYEOL) 길드장의 공간·감각 연결 지원으로 난전 돌파 성공.",
         "헌터 협회 공지 — 다수 인원 동시 보호 및 구조 작전 시 온결(ON:GYEOL) 길드의 연계 운용 체계를 표준 참고 모델로 채택.",
         "헌터 저널 단신 — 온결(ON:GYEOL) 길드, 하반기 신규 각성자 공개 모집 개시 '실적보다 함께 무사히 돌아올 동료를 찾습니다.'",
-
-        // 장이연 & 서울미래대학교 관련
         "서울미래대학교 각성자연합 전파 — S급 학생회장 장이연 및 교내 공략단, 대학병원 인근 돌발 B급 게이트 즉각 봉쇄 완료.",
         "게이트 관제청 경보 — 서울 성북구 일대 국지적 지진파 및 중력 이상 현상 관측, 서울미래대학교 S급 각성자 합동 제압 작전으로 인한 여파로 확인.",
         "각성 의학 저널 속보 — 서울미래대학교 부속병원, 재난급 염동력·중력 조작 각성자의 마나 출력 안정화 임상 데이터 확보 발표.",
@@ -1826,8 +1947,6 @@ const BREAKING_NEWS_FEED = [
         "게이트 관제청 안내 — 금일 오후 서울 동북부 일대에서 감지된 진도 3.2 상당의 진동은 고등급 염동력 공략 작전에 따른 일시적 현상임.",
         "헌터 저널 단신 — 대학생 S급 헌터 장이연, 학내 각성자 권익 보호 및 신입생 실전 적응 멘토링 프로그램 직접 주관.",
         "국립 마나 의료원·서울미래대병원 공동 발표 — 고출력 각성자의 능력 제어 및 마나 역류 예방을 위한 차세대 정밀 검진 체계 도입.",
-
-        // 현청하(시리우스) & 성장[星葬] 관련
         "성장[星葬] 길드 공식 전파 — 길드장 시리우스(0등성) 직속 수습단, 강원도 심산 레드게이트 잔존 구역 내 실종자 유품 수습 완료.",
         "헌터 저널 속보 — 대형 길드 성장[星葬], 동해안 A급 게이트 붕괴 현장 투입 후 사후 처리 및 미수습 유해 인도 절차 개시.",
         "게이트 관제청 브리핑 — 성장[星葬] 길드장 시리우스, 남부권 변이 던전 단독 진입 후 보스 개체 무력화 및 현장 통제권 인계.",
@@ -1836,8 +1955,6 @@ const BREAKING_NEWS_FEED = [
         "헌터 저널 단신 — 성장[星葬] 길드, 외부 지원 요청 없이 독자 편성으로 수도권 고위험 던전 정화 및 사후 수습 일괄 종결.",
         "국립 마나 의료원·성장[星葬] 협력 안내 — 게이트 재난 유가족 심리 안정 지원 및 실종 각성자 유품 디지털 기록 보관소 운영 확대.",
         "게이트 관제청 상황실 — 전남 해안가 미확인 정신·감각 오염형 게이트 발생, 성장[星葬] 길드장 시리우스 현장 도착과 동시에 파장 차단.",
-
-        // 네 명 교차·합동 상황
         "게이트 관제청 특보 — 수도권 A급 다중 게이트 동시 개방 사태, 온결·성장·서울미래대 공략단 및 무소속 S급 헌터 현장 집결 확인.",
         "헌터 저널 긴급 브리핑 — 국내 주요 S급 각성자 4인 전선 합류로 서울 외곽 대형 던전 브레이크 위기 2시간 만에 완전 해제.",
         "각성관리부 발표 — 금년도 최우수 게이트 대응 공로 표창 대상에 온결(ON:GYEOL), 성장[星葬], 서울미래대학교 각성자연합 선정.",
@@ -1962,7 +2079,6 @@ const BREAKING_NEWS_FEED = [
 
         const noticeEl = document.getElementById("systemNoticeText");
 
-        /* 관리자 [공지]가 등록되어 있을 때만 최우선 표시 */
         const activeNotice = posts.find(function (p) { return p.isNotice; });
         if (activeNotice && !advanceFeed) {
           noticeEl.innerHTML = `<span class="system-breaking-tag">[공지]</span>${escapeHtml(activeNotice.title)}`;
@@ -1977,7 +2093,6 @@ const BREAKING_NEWS_FEED = [
         noticeEl.innerHTML = `<span class="system-breaking-tag">[속보]</span>${escapeHtml(headline)}`;
       }
 
-      /* 15초마다 새로운 속보 전파로 자동 전환 */
       setInterval(function () {
         updateSystemTicker(true);
       }, 15000);
@@ -2012,11 +2127,13 @@ const BREAKING_NEWS_FEED = [
         if (viewName === "list") {
           activePostId = null;
           activeReplyTargetId = null;
+          closeAdminEditBox();
           listView.classList.remove("hidden");
           renderBoardList();
         } else if (viewName === "detail") {
           detailView.classList.remove("hidden");
         } else if (viewName === "write") {
+          closeAdminEditBox();
           writeView.classList.remove("hidden");
           updateWriteFormAdminUI();
         }
@@ -2189,6 +2306,16 @@ const BREAKING_NEWS_FEED = [
         document.getElementById("detailDislikesBtn").textContent = dislikesCount;
         renderDetailCategoryHeader(post);
 
+        const editBtn = document.getElementById("editPostBtn");
+        if (editBtn) {
+          if (isAdmin) {
+            editBtn.classList.remove("hidden");
+          } else {
+            editBtn.classList.add("hidden");
+            closeAdminEditBox();
+          }
+        }
+
         const panel = document.getElementById("adminControlPanel");
         if (panel) {
           if (isAdmin) {
@@ -2206,6 +2333,92 @@ const BREAKING_NEWS_FEED = [
           }
         }
       }
+
+      function closeAdminEditBox() {
+        const editBox = document.getElementById("adminEditBox");
+        if (editBox) {
+          editBox.classList.add("hidden");
+        }
+      }
+
+      function openAdminEditBox(post) {
+        if (!isAdmin || !post) return;
+        const editBox = document.getElementById("adminEditBox");
+        const catSelect = document.getElementById("adminEditCategory");
+        const titleInput = document.getElementById("adminEditTitle");
+        const noticeCheck = document.getElementById("adminEditIsNotice");
+        const contentTextarea = document.getElementById("adminEditContent");
+
+        const validCat = Array.from(catSelect.options).some(function (o) { return o.value === post.category; })
+          ? post.category
+          : "잡담";
+        catSelect.value = validCat;
+        titleInput.value = post.title || "";
+        noticeCheck.checked = Boolean(post.isNotice);
+        contentTextarea.value = post.content || "";
+
+        editBox.classList.remove("hidden");
+        titleInput.focus();
+      }
+
+      document.getElementById("editPostBtn").addEventListener("click", function () {
+        if (!isAdmin || !activePostId) return;
+        const post = posts.find(function (p) { return p.id === activePostId; });
+        if (!post) return;
+        const editBox = document.getElementById("adminEditBox");
+        if (!editBox.classList.contains("hidden")) {
+          closeAdminEditBox();
+        } else {
+          openAdminEditBox(post);
+        }
+      });
+
+      document.getElementById("cancelAdminEditBtn").addEventListener("click", function () {
+        closeAdminEditBox();
+      });
+
+      document.getElementById("saveAdminEditBtn").addEventListener("click", function () {
+        if (!isAdmin || !activePostId) return;
+        const post = posts.find(function (p) { return p.id === activePostId; });
+        if (!post) return;
+
+        const nextCat = document.getElementById("adminEditCategory").value;
+        const nextTitle = document.getElementById("adminEditTitle").value.trim();
+        const nextIsNotice = document.getElementById("adminEditIsNotice").checked;
+        const nextContent = document.getElementById("adminEditContent").value.trim();
+
+        if (!nextTitle || !nextContent) {
+          showToast("제목과 본문을 모두 입력해 주세요.");
+          return;
+        }
+
+        const finalCategory = nextIsNotice ? "공지" : nextCat;
+
+        post.category = finalCategory;
+        post.title = nextTitle;
+        post.isNotice = nextIsNotice;
+        post.content = nextContent;
+
+        document.getElementById("detailTitle").textContent = post.title;
+        document.getElementById("detailBody").textContent = post.content;
+        renderDetailCategoryHeader(post);
+        syncDetailMetaOnly(post);
+        updateSystemTicker(false);
+
+        if (window.HunetCloud && window.HunetCloud.enabled && window.HunetCloud.updatePostContent) {
+          window.HunetCloud.updatePostContent(post.id, {
+            category: finalCategory,
+            title: nextTitle,
+            isNotice: nextIsNotice,
+            content: nextContent
+          });
+        } else {
+          saveLocalPosts();
+        }
+
+        closeAdminEditBox();
+        showToast("게시글 내용이 수정되었습니다.");
+      });
 
       document.getElementById("applyAdminStatsBtn").addEventListener("click", function () {
         if (!isAdmin || !activePostId) return;
@@ -2263,6 +2476,7 @@ const BREAKING_NEWS_FEED = [
 
         activePostId = postId;
         activeReplyTargetId = null;
+        closeAdminEditBox();
 
         if (!opts.skipViewIncrement) {
           post.views = Number(post.views || 0) + 1;
@@ -2766,6 +2980,7 @@ const BREAKING_NEWS_FEED = [
         if (isAdmin) {
           isAdmin = false;
           removeSession(STORAGE_KEYS.ADMIN_AUTH);
+          closeAdminEditBox();
           updateAdminButtonState();
           showToast("관리자 인증이 해제되었습니다.");
           return;
@@ -2773,7 +2988,7 @@ const BREAKING_NEWS_FEED = [
 
         adminPinInput.value = "";
         adminModalTitle.textContent = "관리자 인증";
-        adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성 및 관리 권한이 활성화됩니다.";
+        adminModalDesc.textContent = "관리자 비밀번호를 입력하면 상단 [공지] 작성, 게시글 수정 및 관리 권한이 활성화됩니다.";
         adminModal.classList.remove("hidden");
 
         if (window.history && typeof window.history.pushState === "function") {
@@ -2976,6 +3191,8 @@ const BREAKING_NEWS_FEED = [
           if (!detailView.classList.contains("hidden") && activePostId) {
             const cur = posts.find(function (p) { return p.id === activePostId; });
             if (cur) {
+              document.getElementById("detailTitle").textContent = cur.title;
+              document.getElementById("detailBody").textContent = cur.content;
               syncDetailMetaOnly(cur);
               if (!activeReplyTargetId) {
                 renderComments(cur);
@@ -2983,6 +3200,7 @@ const BREAKING_NEWS_FEED = [
             } else {
               activePostId = null;
               activeReplyTargetId = null;
+              closeAdminEditBox();
               showView("list", { replace: true });
             }
           }
@@ -3020,14 +3238,14 @@ const BREAKING_NEWS_FEED = [
   <script>
     (function () {
       const firebaseConfig = {
-  apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
-  authDomain: "hunet-7212f.firebaseapp.com",
-  databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
-  projectId: "hunet-7212f",
-  storageBucket: "hunet-7212f.firebasestorage.app",
-  messagingSenderId: "30170093493",
-  appId: "1:30170093493:web:b4dc4a67456be9f4a5ebfc",
-  measurementId: "G-RKP12HCBNZ"
+        apiKey: "AIzaSyAiPw5hpG0c6Yw-dTzNTfhlWtUp7PtfTZ8",
+        authDomain: "hunet-7212f.firebaseapp.com",
+        databaseURL: "https://hunet-7212f-default-rtdb.firebaseio.com",
+        projectId: "hunet-7212f",
+        storageBucket: "hunet-7212f.firebasestorage.app",
+        messagingSenderId: "30170093493",
+        appId: "1:30170093493:web:b4dc4a67456be9f4a5ebfc",
+        measurementId: "G-RKP12HCBNZ"
       };
 
       const COLLECTION_NAME = "hunet_posts";
@@ -3067,6 +3285,17 @@ const BREAKING_NEWS_FEED = [
             }).catch(function (err) {
               console.error(err);
               alert("게시글 등록 중 오류가 발생했습니다. 이미지 용량이 너무 크면 장수를 줄여 다시 시도해 주세요.");
+            });
+          },
+          updatePostContent: function (postId, editPayload) {
+            colRef.doc(postId).update({
+              category: editPayload.category,
+              title: editPayload.title,
+              isNotice: Boolean(editPayload.isNotice),
+              content: editPayload.content,
+              updatedAt: new Date().toISOString()
+            }).catch(function (err) {
+              console.error(err);
             });
           },
           updateComments: function (postId, nextComments) {
@@ -3144,3 +3373,6 @@ const BREAKING_NEWS_FEED = [
   </script>
 </body>
 </html>
+```[cite: 2]
+
+기존 파일(`!DOCTYPE html.txt`)을 이 코드로 교체하신 뒤 관리자 인증(`0000`)을 하시면, 게시글 상세 화면에서 `게시글 수정` 버튼으로 제목·본문·카테고리·공지 여부를 바로 수정하실 수 있습니다[cite: 2].

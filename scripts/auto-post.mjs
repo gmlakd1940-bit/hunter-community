@@ -288,38 +288,74 @@ function planRunMetrics(count) {
   return plans;
 }
 
-async function callGeminiJson(promptText, temperature = 0.95) {
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function callGeminiJson(promptText, temperature = 0.95, maxRetries = 5) {
   if (!GEMINI_API_KEY) {
     throw new Error("GEMINI_API_KEY 환경변수가 설정되어 있지 않습니다. GitHub Secrets에 추가해 주세요.");
   }
 
-  const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          parts: [{ text: promptText }]
+  const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(`${GEMINI_URL}?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [{ text: promptText }]
+            }
+          ],
+          generationConfig: {
+            temperature,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error("Gemini 응답에서 텍스트를 찾을 수 없습니다.");
         }
-      ],
-      generationConfig: {
-        temperature,
-        responseMimeType: "application/json"
+        return JSON.parse(rawText);
       }
-    })
-  });
 
-  if (!res.ok) {
-    throw new Error(`Gemini API 호출 실패: ${res.status} ${await res.text()}`);
+      const errText = await res.text();
+      const err = new Error(`Gemini API 호출 실패: ${res.status} ${errText}`);
+      lastError = err;
+
+      if (!retryableStatuses.has(res.status) || attempt === maxRetries) {
+        throw err;
+      }
+
+      const waitMs = Math.min(15000, 1500 * 2 ** (attempt - 1)) + randInt(0, 500);
+      console.warn(`[재시도 ${attempt}/${maxRetries}] Gemini ${res.status} 응답, ${waitMs}ms 후 다시 시도합니다...`);
+      await sleep(waitMs);
+    } catch (err) {
+      lastError = err;
+      const isNetworkOrParseRetry =
+        err.message?.includes("fetch failed") ||
+        err.message?.includes("Gemini 응답에서 텍스트를 찾을 수 없습니다") ||
+        err instanceof SyntaxError;
+
+      if (!isNetworkOrParseRetry || attempt === maxRetries) {
+        throw err;
+      }
+
+      const waitMs = Math.min(15000, 1500 * 2 ** (attempt - 1)) + randInt(0, 500);
+      console.warn(`[재시도 ${attempt}/${maxRetries}] 일시적 오류(${err.message}), ${waitMs}ms 후 다시 시도합니다...`);
+      await sleep(waitMs);
+    }
   }
 
-  const data = await res.json();
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error("Gemini 응답에서 텍스트를 찾을 수 없습니다.");
-  }
-
-  return JSON.parse(rawText);
+  throw lastError || new Error("Gemini API 호출에 실패했습니다.");
 }
 
 async function fetchExistingTitles(maxPages = 5) {

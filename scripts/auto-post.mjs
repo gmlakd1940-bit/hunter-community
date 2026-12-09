@@ -733,6 +733,3 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-```[cite: 2]
-
-추천 수가 높게 책정된 게시글일수록 `generateExtraCommentsWithGemini`가 글 내용과 기존 댓글 흐름을 읽고 이어지는 댓글·대댓글을 새로 만들어 주므로, 인기글일수록 댓글 창이 훨씬 자연스럽게 풍성해집니다[cite: 2].

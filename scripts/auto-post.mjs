@@ -5,13 +5,12 @@ const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 const POSTS_PER_RUN = 3;
 
-// 짤 이미지를 띄엄띄엄 붙이기 위한 첨부 확률 (0.25 = 약 25%, 한 실행당 최대 1개만 첨부)
+// 짤 이미지를 띄엄띄엄 붙이기 위한 첨부 확률 (0.25 = 약 25%, 한 실행당 최대 1개만 첨부, 본문 전용)
 const IMAGE_ATTACH_PROBABILITY = 0.25;
 
 const ALLOWED_CATEGORIES = ["질문", "잡담", "게이트/던전", "길드/랭커", "아티팩트", "정보/위키"];
 
-// 실제 게시글 images 필드에 첨부될 짤 이미지 풀 (총 48종)
-// 원하시는 실제 짤 URL(예: Imgur, GitHub raw URL 등)이 있다면 url 값을 교체하거나 항목을 추가하세요.
+// 실제 게시글 images 필드에 첨부될 짤 이미지 풀 (총 48종, 본문 전용)
 const MEME_IMAGES = [
   {
     key: "cat_shock",
@@ -337,15 +336,16 @@ function buildPrompt(existingTitles) {
 [작성 규칙 & 미디어 첨부 규칙]
 1. posts 배열에 서로 다른 직업·입장의 작성자가 쓴 게시글 ${POSTS_PER_RUN}개를 순서대로(1번째, 2번째, 3번째) 작성하세요.
    - 예시 직업군 조합: 약사/포션 취급자, 일반 직장인(비각성자), 헌터 전문 유튜버, 사회부/이능 담당 기자, 공인 공방 기술자, 대학생/수험생 등 매번 다채롭게 배정할 것.
-2. **절대 텍스트로 짤을 묘사하지 마세요:** 본문에 \`[짤: ...]\`, \`(대충 ... 하는 짤)\` 같은 텍스트 괄호 표기를 절대 쓰지 마세요.
-3. **실제 사진(짤) 첨부 (\`imageKey\`) — 띄엄띄엄 사용:**
+2. **절대 텍스트로 짤을 묘사하지 마세요:** 본문과 댓글·대댓글 어디에도 \`[짤: ...]\`, \`(대충 ... 하는 짤)\` 같은 텍스트 괄호 표기를 절대 쓰지 마세요.
+3. **실제 사진(짤) 첨부 (\`imageKey\`) — 본문 전용 & 띄엄띄엄 사용:**
+   - 이미지는 오직 **게시글 본문(\`imageKey\`)에만** 첨부하며, **댓글(\`comments\`)과 대댓글(\`replies\`)에서는 이미지를 절대 사용하지 마세요.** (댓글·대댓글에 이미지 URL이나 이미지 첨부 지시를 넣지 말 것.)
    - 매 글마다 짤을 붙이지 말고, **대부분의 글은 \`""\`로 비워두고**, 리액션 짤이 정말 잘 어울리는 글에만 **드문드문(0~1개 수준)** \`imageKey\`를 선택하세요.
    - 사용 가능한 \`imageKey\` 목록:
 ${memeGuide}
 4. **유튜브 링크 활용:**
    - 생성되는 ${POSTS_PER_RUN}개 게시글 중 **최소 1개 이상**에는 헌터 뉴스·분석 채널·현장 블박/쇼츠 느낌의 가상 유튜브 링크(예: \`https://youtu.be/awake_clip_94x\`)와 함께 영상 내용 요약·코멘트를 자연스럽게 본문에 포함하세요.
 5. category는 반드시 다음 중 하나여야 합니다: ${ALLOWED_CATEGORIES.join(", ")}
-6. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요.
+6. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요. 댓글과 대댓글은 순수 텍스트로만 작성하세요.
 7. 게시글 작성자가 직접 답글을 다는 경우 isPostAuthor를 true로 설정하세요.
 8. 아래 기존 제목과 중복되지 않게 작성하세요:
 - ${recentSample || "(없음)"}
@@ -361,11 +361,11 @@ ${memeGuide}
       "comments": [
         {
           "isPostAuthor": false,
-          "content": "댓글 내용",
+          "content": "댓글 내용 (텍스트 전용, 이미지 없음)",
           "replies": [
             {
               "isPostAuthor": true,
-              "content": "대댓글 내용"
+              "content": "대댓글 내용 (텍스트 전용, 이미지 없음)"
             }
           ]
         }
@@ -416,7 +416,6 @@ async function generatePostsWithGemini(existingTitles) {
 }
 
 function resolveImageValues(imageKey, state) {
-  // 한 번의 실행에서 이미 짤이 붙었거나, 설정된 확률에 걸리지 않으면 비움
   if (state.attachedInRun) return [];
   if (Math.random() >= IMAGE_ATTACH_PROBABILITY) return [];
 
@@ -441,6 +440,7 @@ function toFirestoreDocument(postItem, publishedIndex, imageState) {
   const runStartTime = now - 60 * 60 * 1000;
   const baseTime = runStartTime + publishedIndex * 5 * 60 * 1000;
 
+  // 댓글 및 대댓글에는 이미지 필드를 일절 포함하지 않음 (텍스트 전용)
   const commentValues = [];
   (Array.isArray(postItem.comments) ? postItem.comments : []).forEach((c, cIdx) => {
     const cContent = String(c?.content || "").trim();
@@ -531,7 +531,7 @@ async function main() {
 
     existingTitles.add(docData.title);
     published++;
-    console.log(`[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title}${docData.hasImage ? " (이미지 첨부됨)" : ""}`);
+    console.log(`[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title}${docData.hasImage ? " (본문 이미지 첨부됨)" : ""}`);
   }
 
   console.log(`총 ${published}개 AI 게시글 발행 완료.`);

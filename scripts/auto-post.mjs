@@ -265,7 +265,7 @@ function makeId(prefix = "ai") {
 /**
  * 추천 수(likes)에 비례한 목표 총 댓글(대댓글 포함) 수 계산
  * - likes가 적으면 3~6개 수준
- * - likes가 많을수록(예: 100 이상) 18~30개 수준까지 비례 증가
+ * - likes가 많을수록(예: 100 이상) 18~28개 수준까지 비례 증가
  */
 function getTargetCommentCountForLikes(likes) {
   const safeLikes = Math.max(0, Number(likes || 0));

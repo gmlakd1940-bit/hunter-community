@@ -5,7 +5,255 @@ const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 const POSTS_PER_RUN = 3;
 
+// 짤 이미지를 띄엄띄엄 붙이기 위한 첨부 확률 (0.25 = 약 25%, 한 실행당 최대 1개만 첨부)
+const IMAGE_ATTACH_PROBABILITY = 0.25;
+
 const ALLOWED_CATEGORIES = ["질문", "잡담", "게이트/던전", "길드/랭커", "아티팩트", "정보/위키"];
+
+// 실제 게시글 images 필드에 첨부될 짤 이미지 풀 (총 48종)
+// 원하시는 실제 짤 URL(예: Imgur, GitHub raw URL 등)이 있다면 url 값을 교체하거나 항목을 추가하세요.
+const MEME_IMAGES = [
+  {
+    key: "cat_shock",
+    desc: "동공지진 놀란 고양이 짤 (충격, 경악, 돌발 상황 목격)",
+    url: "https://cataas.com/cat/says/%E3%85%87%E3%85%87?fontSize=40&fontColor=white"
+  },
+  {
+    key: "cat_tired",
+    desc: "영혼 나간 피곤한 고양이 짤 (야근, 의무 공략 소집, 현타, 체념)",
+    url: "https://cataas.com/cat/cute?width=600"
+  },
+  {
+    key: "cat_stare",
+    desc: "멍하니 쳐다보는 고양이 짤 (할말하않, 어이없음, 관망)",
+    url: "https://cataas.com/cat?width=600"
+  },
+  {
+    key: "cat_angry",
+    desc: "잔뜩 뿔난 고양이 짤 (분노, 항의, 억울함, 불만 폭발)",
+    url: "https://cataas.com/cat/says/WHY?fontSize=44&fontColor=white"
+  },
+  {
+    key: "cat_curious",
+    desc: "호기심 가득 가까이 들이대는 고양이 짤 (떡밥 추적, 궁금증, 엿보기)",
+    url: "https://cataas.com/cat/says/HMM?fontSize=44&fontColor=white"
+  },
+  {
+    key: "cat_smug",
+    desc: "능청스럽고 여유로운 고양이 짤 (계획대로, 예상 적중, 자랑)",
+    url: "https://cataas.com/cat/says/EZ?fontSize=48&fontColor=white"
+  },
+  {
+    key: "cat_sleepy",
+    desc: "꾸벅꾸벅 졸린 고양이 짤 (새벽반, 체력 방전, 멍 때림)",
+    url: "https://cataas.com/cat/says/ZZZ?fontSize=44&fontColor=white"
+  },
+  {
+    key: "cat_beg",
+    desc: "애절하게 쳐다보는 고양이 짤 (제보 요청, 정보 구걸, 부탁)",
+    url: "https://cataas.com/cat/says/PLS?fontSize=44&fontColor=white"
+  },
+  {
+    key: "cat_judging",
+    desc: "싸늘하게 평가하는 고양이 짤 (헛소리 저격, 팩트 체크, 냉소)",
+    url: "https://cataas.com/cat/says/BRUH?fontSize=42&fontColor=white"
+  },
+  {
+    key: "cat_surprised",
+    desc: "갑작스러운 전개에 흠칫한 고양이 짤 (예상치 못한 소식, 반전)",
+    url: "https://cataas.com/cat/says/HUH?fontSize=46&fontColor=white"
+  },
+  {
+    key: "cat_proud",
+    desc: "뿌듯하게 턱 든 고양이 짤 (성과 자랑, 정석 공략, 자부심)",
+    url: "https://cataas.com/cat/says/WIN?fontSize=48&fontColor=white"
+  },
+  {
+    key: "cat_crying",
+    desc: "눈물 글썽이는 고양이 짤 (손실, 뼈아픈 실수, 눈물 나는 현실)",
+    url: "https://cataas.com/cat/says/CRY?fontSize=46&fontColor=white"
+  },
+  {
+    key: "cat_silly",
+    desc: "엉뚱하고 바보 같은 고양이 짤 (기행, 허당미, 드립)",
+    url: "https://cataas.com/cat/says/DERP?fontSize=42&fontColor=white"
+  },
+  {
+    key: "cat_focused",
+    desc: "초집중 모드의 고양이 짤 (분석, 정밀 검토, 긴장 상태)",
+    url: "https://cataas.com/cat/says/FOCUS?fontSize=40&fontColor=white"
+  },
+  {
+    key: "dog_happy",
+    desc: "해맑은 강아지 짤 (소소한 행복, 득템, 퇴근, 개이득)",
+    url: "https://images.dog.ceo/breeds/shiba/shiba-13.jpg"
+  },
+  {
+    key: "dog_confused",
+    desc: "고개 갸우뚱 의문 가득 강아지 짤 (이해 불가, 카더라 검증, 질문)",
+    url: "https://images.dog.ceo/breeds/retriever-golden/n02099601_3004.jpg"
+  },
+  {
+    key: "dog_dramatic",
+    desc: "과장된 억울함·비장함 강아지 짤 (오버 리액션, 하소연, 사건 현장)",
+    url: "https://images.dog.ceo/breeds/husky/n02110185_1469.jpg"
+  },
+  {
+    key: "dog_judgmental",
+    desc: "냉정하게 째려보는 강아지 짤 (주작 의심, 팩트 폭격, 헛소리 감별)",
+    url: "https://images.dog.ceo/breeds/pug/n02110958_13560.jpg"
+  },
+  {
+    key: "dog_excited",
+    desc: "신나서 날뛰는 강아지 짤 (흥분, 기대감, 떡밥 대박 예감)",
+    url: "https://images.dog.ceo/breeds/corgi-cardigan/n02113186_1030.jpg"
+  },
+  {
+    key: "dog_panicked",
+    desc: "당황해서 어쩔 줄 모르는 강아지 짤 (실수, 변수 발생, 급박함)",
+    url: "https://images.dog.ceo/breeds/chihuahua/n02085620_3407.jpg"
+  },
+  {
+    key: "dog_chill",
+    desc: "무심하고 태평한 강아지 짤 (방관, 신경 끔, 여유 만만)",
+    url: "https://images.dog.ceo/breeds/samoyed/n02111889_4470.jpg"
+  },
+  {
+    key: "dog_sad",
+    desc: "시무룩해진 강아지 짤 (실망, 탈락, 아쉬움, 기운 빠짐)",
+    url: "https://images.dog.ceo/breeds/beagle/n02088364_1822.jpg"
+  },
+  {
+    key: "dog_curious",
+    desc: "귀 쫑긋 세운 강아지 짤 (새 소식 탐지, 궁금증 폭발, 주목)",
+    url: "https://images.dog.ceo/breeds/pomeranian/n02112018_6729.jpg"
+  },
+  {
+    key: "dog_smug",
+    desc: "입꼬리 올라간 여유 강아지 짤 (맞힐 줄 알았음, 능청, 쿨내)",
+    url: "https://images.dog.ceo/breeds/akita/n02096177_3820.jpg"
+  },
+  {
+    key: "dog_sleepy",
+    desc: "하품하며 졸린 강아지 짤 (피로 누적, 휴식 필요, 나른함)",
+    url: "https://images.dog.ceo/breeds/basset/n02088232_2104.jpg"
+  },
+  {
+    key: "dog_annoyed",
+    desc: "심기 불편한 강아지 짤 (짜증, 반복 논란, 귀찮음)",
+    url: "https://images.dog.ceo/breeds/bulldog-french/n02108915_3492.jpg"
+  },
+  {
+    key: "dog_hopeful",
+    desc: "기대 섞인 눈빛의 강아지 짤 (희망 회로, 다음 기회, 응원)",
+    url: "https://images.dog.ceo/breeds/labrador/n02099712_4120.jpg"
+  },
+  {
+    key: "dog_derp",
+    desc: "혀 내밀고 멍한 강아지 짤 (생각 없음, 딴생각, 허당미)",
+    url: "https://images.dog.ceo/breeds/boxer/n02108089_5190.jpg"
+  },
+  {
+    key: "hamster_shock",
+    desc: "깜짝 놀란 햄스터 짤 (급발진 전개, 예상 밖 반전)",
+    url: "https://cataas.com/cat/says/WHAT?fontSize=42&fontColor=white"
+  },
+  {
+    key: "fox_sly",
+    desc: "방긋 웃는 여우 짤 (눈치게임, 처세술, 은근한 비꼼)",
+    url: "https://cataas.com/cat/says/NICE?fontSize=42&fontColor=white"
+  },
+  {
+    key: "panda_giveup",
+    desc: "툭 쓰러지며 포기한 판다 짤 (현실 자각, 멘탈 붕괴, GG)",
+    url: "https://cataas.com/cat/says/GG?fontSize=48&fontColor=white"
+  },
+  {
+    key: "raccoon_scheming",
+    desc: "꼼지락거리며 꿍꿍이 속인 너구리 짤 (여론 조작, 뒷공작, 잔머리)",
+    url: "https://images.dog.ceo/breeds/beagle/n02088364_11136.jpg"
+  },
+  {
+    key: "owl_wide_eye",
+    desc: "눈이 휘둥그레진 올빼미 짤 (밤샘, 충격 사실 확인, 진실 목격)",
+    url: "https://images.dog.ceo/breeds/pomeranian/n02112018_4212.jpg"
+  },
+  {
+    key: "otter_cute",
+    desc: "손 모으고 얌전한 수달 짤 (부탁, 애원, 질문글, 순한 맛 잡담)",
+    url: "https://images.dog.ceo/breeds/bichon-frise/n02107574_1092.jpg"
+  },
+  {
+    key: "capybara_zen",
+    desc: "해탈한 카피바라 짤 (초연함, 도파민 관전, 마음의 평화)",
+    url: "https://images.dog.ceo/breeds/akita/n02096177_1240.jpg"
+  },
+  {
+    key: "penguin_waddle",
+    desc: "뒤뚱뒤뚱 걸어가는 펭귄 짤 (출퇴근길, 이동 중, 일상 썰)",
+    url: "https://images.dog.ceo/breeds/dalmatian/n02114367_2148.jpg"
+  },
+  {
+    key: "duck_quack",
+    desc: "부리 내밀고 따지는 오리 짤 (반박, 논쟁 참전, 억울 어필)",
+    url: "https://images.dog.ceo/breeds/dachshund/n02086546_1234.jpg"
+  },
+  {
+    key: "hedgehog_grumpy",
+    desc: "삐죽 나온 고슴도치 짤 (까칠함, 심통, 퉁명스러운 한마디)",
+    url: "https://images.dog.ceo/breeds/terrier-yorkshire/n02094433_1318.jpg"
+  },
+  {
+    key: "rabbit_hop",
+    desc: "발딱 귀 세운 토끼 짤 (긴급 경보 반응, 빠른 이동, 민첩함)",
+    url: "https://images.dog.ceo/breeds/maltese/n02085936_2140.jpg"
+  },
+  {
+    key: "squirrel_nuts",
+    desc: "볼 빵빵하게 모은 다람쥐 짤 (정보 수집, 마정석·보상 챙기기, 알뜰함)",
+    url: "https://images.dog.ceo/breeds/papillon/n02086910_1802.jpg"
+  },
+  {
+    key: "bear_hug",
+    desc: "묵직하게 버티는 곰 짤 (탱커, 든든함, 정석 대응)",
+    url: "https://images.dog.ceo/breeds/newfoundland/n02111277_984.jpg"
+  },
+  {
+    key: "koala_clueless",
+    desc: "나뭇가지 붙잡고 멍한 코알라 짤 (상황 파악 중, 멍 때림, 무심)",
+    url: "https://images.dog.ceo/breeds/shihtzu/n02086240_3012.jpg"
+  },
+  {
+    key: "frog_stare",
+    desc: "툭 튀어나온 눈으로 째려보는 개구리 짤 (비판적 시선, 밈 반응, 어이없음)",
+    url: "https://images.dog.ceo/breeds/whippet/n02091134_4012.jpg"
+  },
+  {
+    key: "meerkat_alert",
+    desc: "두 발로 서서 망보는 미어캣 짤 (현장 감시, 떡밥 대기, 눈치 관찰)",
+    url: "https://images.dog.ceo/breeds/kelpie/n02105412_1920.jpg"
+  },
+  {
+    key: "sloth_slow",
+    desc: "느릿느릿 매달린 나무늘보 짤 (답답한 행정 처리, 느긋함, 마이페이스)",
+    url: "https://images.dog.ceo/breeds/komondor/n02105505_780.jpg"
+  },
+  {
+    key: "alpaca_spit",
+    desc: "시치미 떼는 알파카 짤 (발뺌, 모르는 척, 능청스러움)",
+    url: "https://images.dog.ceo/breeds/borzoi/n02090622_2560.jpg"
+  },
+  {
+    key: "seal_clap",
+    desc: "박수 치며 반기는 물범 짤 (환호, 축하, 사이다 전개)",
+    url: "https://images.dog.ceo/breeds/kuvasz/n02104029_1450.jpg"
+  },
+  {
+    key: "ferret_curious",
+    desc: "길쭉하게 목 빼고 살피는 족제비 짤 (뒷이야기 궁금, 염탐, 호기심)",
+    url: "https://images.dog.ceo/breeds/vizsla/n02100583_3210.jpg"
+  }
+];
 
 function randInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
@@ -31,6 +279,7 @@ async function fetchExistingTitles() {
 
 function buildPrompt(existingTitles) {
   const recentSample = Array.from(existingTitles).slice(-30).join("\n- ");
+  const memeGuide = MEME_IMAGES.map((m) => `- "${m.key}": ${m.desc}`).join("\n");
 
   return `
 당신은 한국어 익명 각성자 커뮤니티 'Hunet'의 다양한 유저들을 연기해 게시글 ${POSTS_PER_RUN}개를 생성합니다.
@@ -85,16 +334,20 @@ function buildPrompt(existingTitles) {
    - 2021년 12월 1일 각성 폭주 당시 도시 전체가 2011년 대참사 환각으로 덮였던 사건의 당사자이며, 장례지도사 삼촌 밑에서 자라며 2011년 참사로 잃은 어머니의 흔적과 아버지의 행방을 쫓는 배경이 있음.
    - 실리·실력주의 성향이 강하고 오만하며, 작전상 아군 통각 교란 등 환각을 쓰는 냉정함 때문에 두려움·비판과 유품 반환·사건 종결 공로에 대한 평가가 공존함.
 
-[작성 규칙 & 표현 디테일]
+[작성 규칙 & 미디어 첨부 규칙]
 1. posts 배열에 서로 다른 직업·입장의 작성자가 쓴 게시글 ${POSTS_PER_RUN}개를 순서대로(1번째, 2번째, 3번째) 작성하세요.
-   - 예시 직업군 조합: (1) 약사/포션 취급자, 일반 직장인(비각성자), 헌터 전문 유튜버, 사회부/이능 담당 기자, 공인 공방 기술자, 대학생/수험생 등 매번 다채롭게 배정할 것.
-2. **미디어·커뮤니티 표현 요소 적극 활용:**
-   - 생성되는 ${POSTS_PER_RUN}개 게시글 중 **최소 1개 이상**에는 헌터 뉴스·분석 채널·현장 블박/쇼츠 느낌의 가상 유튜브 링크(예: \`https://youtu.be/awake_clip_94x\` 형태)와 함께 영상 내용 요약·코멘트를 자연스럽게 첨부하세요.
-   - **최소 1개 이상**에는 논란이나 혐오 요소가 전혀 없는 순수 개그·리액션 인터넷 짤 표현(예: \`[짤: 동공지진 일으키는 햄스터.jpg]\`, \`[짤: 커피 뿜는 직장인.gif]\`, \`(대충 머리 감싸 쥐고 오열하는 짤)\` 등)을 한국 커뮤니티 말투에 녹여 사용하세요.
-3. category는 반드시 다음 중 하나여야 합니다: ${ALLOWED_CATEGORIES.join(", ")}
-4. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요. 댓글에서도 다른 직업(현장 헌터, 일반 시민, 공방 직원 등)의 시선이 자연스럽게 맞물리게 하세요.
-5. 게시글 작성자가 직접 답글을 다는 경우 isPostAuthor를 true로 설정하세요.
-6. 아래 기존 제목과 중복되지 않게 작성하세요:
+   - 예시 직업군 조합: 약사/포션 취급자, 일반 직장인(비각성자), 헌터 전문 유튜버, 사회부/이능 담당 기자, 공인 공방 기술자, 대학생/수험생 등 매번 다채롭게 배정할 것.
+2. **절대 텍스트로 짤을 묘사하지 마세요:** 본문에 \`[짤: ...]\`, \`(대충 ... 하는 짤)\` 같은 텍스트 괄호 표기를 절대 쓰지 마세요.
+3. **실제 사진(짤) 첨부 (\`imageKey\`) — 띄엄띄엄 사용:**
+   - 매 글마다 짤을 붙이지 말고, **대부분의 글은 \`""\`로 비워두고**, 리액션 짤이 정말 잘 어울리는 글에만 **드문드문(0~1개 수준)** \`imageKey\`를 선택하세요.
+   - 사용 가능한 \`imageKey\` 목록:
+${memeGuide}
+4. **유튜브 링크 활용:**
+   - 생성되는 ${POSTS_PER_RUN}개 게시글 중 **최소 1개 이상**에는 헌터 뉴스·분석 채널·현장 블박/쇼츠 느낌의 가상 유튜브 링크(예: \`https://youtu.be/awake_clip_94x\`)와 함께 영상 내용 요약·코멘트를 자연스럽게 본문에 포함하세요.
+5. category는 반드시 다음 중 하나여야 합니다: ${ALLOWED_CATEGORIES.join(", ")}
+6. 각 게시글마다 3~6개의 댓글을 작성하고, 그중 1~3개에는 부모 댓글의 내용·뉘앙스에 직접 맞물리는 대댓글(replies)을 달아주세요.
+7. 게시글 작성자가 직접 답글을 다는 경우 isPostAuthor를 true로 설정하세요.
+8. 아래 기존 제목과 중복되지 않게 작성하세요:
 - ${recentSample || "(없음)"}
 
 반드시 아래 JSON 스키마 형식으로만 응답하세요:
@@ -103,7 +356,8 @@ function buildPrompt(existingTitles) {
     {
       "category": "길드/랭커",
       "title": "제목",
-      "content": "본문",
+      "content": "본문 (텍스트 짤 묘사 금지)",
+      "imageKey": "",
       "comments": [
         {
           "isPostAuthor": false,
@@ -161,11 +415,27 @@ async function generatePostsWithGemini(existingTitles) {
   return parsed.posts;
 }
 
-function toFirestoreDocument(postItem, publishedIndex) {
+function resolveImageValues(imageKey, state) {
+  // 한 번의 실행에서 이미 짤이 붙었거나, 설정된 확률에 걸리지 않으면 비움
+  if (state.attachedInRun) return [];
+  if (Math.random() >= IMAGE_ATTACH_PROBABILITY) return [];
+
+  const key = String(imageKey || "").trim();
+  const found = key
+    ? MEME_IMAGES.find((m) => m.key === key)
+    : MEME_IMAGES[randInt(0, MEME_IMAGES.length - 1)];
+
+  if (!found || !found.url) return [];
+  state.attachedInRun = true;
+  return [{ stringValue: found.url }];
+}
+
+function toFirestoreDocument(postItem, publishedIndex, imageState) {
   const category = ALLOWED_CATEGORIES.includes(postItem.category) ? postItem.category : "잡담";
   const title = String(postItem.title || "").trim();
   const content = String(postItem.content || "").trim();
   const authorToken = makeId("ai_author");
+  const imageValues = resolveImageValues(postItem.imageKey, imageState);
 
   const now = Date.now();
   const runStartTime = now - 60 * 60 * 1000;
@@ -220,12 +490,13 @@ function toFirestoreDocument(postItem, publishedIndex) {
   return {
     title,
     category,
+    hasImage: imageValues.length > 0,
     fields: {
       seedKey: { stringValue: `ai_${now}_seq${orderTag}_${Math.random().toString(36).slice(2, 6)}` },
       category: { stringValue: category },
       title: { stringValue: title },
       content: { stringValue: content },
-      images: { arrayValue: { values: [] } },
+      images: { arrayValue: { values: imageValues } },
       isNotice: { booleanValue: false },
       authorToken: { stringValue: authorToken },
       createdAt: { stringValue: new Date(baseTime).toISOString() },
@@ -240,10 +511,11 @@ function toFirestoreDocument(postItem, publishedIndex) {
 async function main() {
   const existingTitles = await fetchExistingTitles();
   const aiPosts = await generatePostsWithGemini(existingTitles);
+  const imageState = { attachedInRun: false };
 
   let published = 0;
   for (let i = 0; i < aiPosts.length && published < POSTS_PER_RUN; i++) {
-    const docData = toFirestoreDocument(aiPosts[i], published);
+    const docData = toFirestoreDocument(aiPosts[i], published, imageState);
     if (!docData.title || !docData.fields.content.stringValue) continue;
     if (existingTitles.has(docData.title)) continue;
 
@@ -259,7 +531,7 @@ async function main() {
 
     existingTitles.add(docData.title);
     published++;
-    console.log(`[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title}`);
+    console.log(`[완료] (${published}/${POSTS_PER_RUN}) [${docData.category}] ${docData.title}${docData.hasImage ? " (이미지 첨부됨)" : ""}`);
   }
 
   console.log(`총 ${published}개 AI 게시글 발행 완료.`);

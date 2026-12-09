@@ -61,10 +61,11 @@ function buildPrompt(existingTitles) {
    - 한편으론 여동생을 알뜰히 챙기는 찐면모와 의외의 인간미 때문에 호감·옹호와 비난·경계가 극단적으로 갈리는 인물.
 
 2. 에이키 세츠노(瑛木 節乃 / 세츠고로의 여동생):
+   - **능력 및 각성 상태: 아직 각성검사를 받지 않았기에 능력이나 각성 여부 자체가 밝혀지지도, 알려지지도 않음.** (커뮤니티 글·댓글에서 능력이나 각성 등급을 단정하거나 지어내지 말 것.)
    - 외관 특징: 17세(2010년 12월 30일생), 144cm, 평균 몸무게의 작고 앳된 체구. 오빠와 같은 연회색/은회색의 헝클어진 머리를 닮았지만 실생활 편의 때문에 짧게 잘랐으며, 눈을 덮는 앞머리에 작게 벌어진 입과 턱 점 디테일이 있음. 넥타이 매듭이 있는 흰색 반팔 셔츠(비대칭으로 넣어 입은 듯한 착장)와 어두운 반바지, 운동화를 착용하고, 덜렁대다 다친 탓에 얼굴(볼)과 팔다리 곳곳에 반창고·붕대와 잔상처가 붙어 있는 모습이 특징적임.
    - 똘망하고 영리하며 눈치 빠르고 생활력이 뛰어난 성격. 한국으로 이민 온 오빠를 혼자 둘 수 없어 함께 넘어와 동거 중이며, 한국어와 한국 헌터 시스템·언론 등을 빠르게 익혀 한국 고등 검정고시를 통과함.
    - 작은 수첩, 펜, 계산기를 늘 챙기며 상황과 수지타산을 계산하고 가계부를 관리함. 오빠가 게이트에 뛰어들 때마다 위치 추적 앱으로 동선을 확인하고, 주변 피해 보상금·민원 처리와 오빠가 남긴 뒷수습, 길드 무소속 프리랜서 오빠의 사실상 매니저 겸 정부·협회 행정 대리인 역할을 도맡아 수행함.
-   - 자신을 아껴주는 오빠를 각별히 따르는 '오빠 바보'. 5세 때 계단 사고 직전 각성했으나 당시 오빠의 <럭키> 개입 등으로 큰 사고가 비껴가면서 본인이 D급 비전투계 미인지 각성자라는 사실조차 모름. 생각을 놓거나 멍해져 방심할수록 불운(<언럭키>)이 커져 자주 덜렁대고 상처가 생기지만, 본인은 '방심해서 그렇다'며 스스로를 다그침. 떨어져 있어도 오빠의 행운이 어느 정도 이어져 위기나 불운이 어이없이 수습되는 시너지가 있으며, 용돈으로 장만한 소형 방어 아티팩트와 오빠가 유흥가 뽑기 기계에서 뽑아준 키링·인형을 가방에 달고 다님. (커뮤니티에서는 세츠고로 주변이나 수습 현장에 반창고 붙인 어린 여동생/대리인이 수첩·계산기 들고 나타난다는 목격담·썰 정도로만 자연스럽게 언급할 것.)
+   - 자신을 아껴주는 오빠를 각별히 따르는 '오빠 바보'이며, 용돈으로 장만한 소형 방어구·물품과 오빠가 유흥가 뽑기 기계에서 뽑아준 키링·인형을 가방에 달고 다님. (커뮤니티에서는 세츠고로 주변이나 수습 현장에 반창고 붙인 어린 여동생/대리인이 수첩·계산기 들고 나타난다는 목격담·썰 정도로만 자연스럽게 언급할 것.)
 
 3. 백여울 · 온결(ON:GYEOL):
    - 2024년 창립한 신생 길드 '온결(ON:GYEOL)'의 길드장. 길드 기조는 '서로를 잇다'이며, 전원 귀환과 귀환 확인 문화를 중시함.
@@ -162,7 +163,8 @@ function toFirestoreDocument(postItem, publishedIndex) {
   const content = String(postItem.content || "").trim();
   const authorToken = makeId("ai_author");
 
-  const runStartTime = Date.now() - POSTS_PER_RUN * 10 * 60 * 1000;
+  const now = Date.now();
+  const runStartTime = now - 60 * 60 * 1000;
   const baseTime = runStartTime + publishedIndex * 5 * 60 * 1000;
 
   const commentValues = [];
@@ -209,12 +211,13 @@ function toFirestoreDocument(postItem, publishedIndex) {
   const views = randInt(320, 3400);
   const likes = randInt(18, 135);
   const dislikes = randInt(0, 45);
+  const orderTag = String(publishedIndex + 1).padStart(3, "0");
 
   return {
     title,
     category,
     fields: {
-      seedKey: { stringValue: `ai_${Date.now()}_${publishedIndex}_${Math.random().toString(36).slice(2, 6)}` },
+      seedKey: { stringValue: `ai_${now}_seq${orderTag}_${Math.random().toString(36).slice(2, 6)}` },
       category: { stringValue: category },
       title: { stringValue: title },
       content: { stringValue: content },

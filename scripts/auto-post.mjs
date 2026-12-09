@@ -322,17 +322,33 @@ async function callGeminiJson(promptText, temperature = 0.95) {
   return JSON.parse(rawText);
 }
 
-async function fetchExistingTitles() {
-  const res = await fetch(`${FIRESTORE_URL}?pageSize=300`);
-  if (!res.ok) {
-    throw new Error(`Firestore 조회 실패: ${res.status} ${await res.text()}`);
-  }
-  const data = await res.json();
+async function fetchExistingTitles(maxPages = 5) {
   const titles = new Set();
-  for (const doc of data.documents || []) {
-    const t = doc.fields?.title?.stringValue;
-    if (t) titles.add(t.trim());
+  let pageToken = "";
+  let pagesFetched = 0;
+
+  while (pagesFetched < maxPages) {
+    const params = new URLSearchParams({ pageSize: "300" });
+    if (pageToken) {
+      params.set("pageToken", pageToken);
+    }
+
+    const res = await fetch(`${FIRESTORE_URL}?${params.toString()}`);
+    if (!res.ok) {
+      throw new Error(`Firestore 조회 실패: ${res.status} ${await res.text()}`);
+    }
+
+    const data = await res.json();
+    for (const doc of data.documents || []) {
+      const t = doc.fields?.title?.stringValue;
+      if (t) titles.add(t.trim());
+    }
+
+    pagesFetched++;
+    if (!data.nextPageToken) break;
+    pageToken = data.nextPageToken;
   }
+
   return titles;
 }
 
@@ -707,7 +723,6 @@ async function main() {
     const plan = metricPlans[published] || planRunMetrics(1)[0];
     const docData = await toFirestoreDocument(aiPosts[i], published, imageState, plan);
     if (!docData.title || !docData.fields.content.stringValue) continue;
-    if (existingTitles.has(docData.title)) continue;
 
     const res = await fetch(FIRESTORE_URL, {
       method: "POST",
